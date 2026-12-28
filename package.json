@@ -1,0 +1,13 @@
+{
+  "name": "pescaparole",
+  "private": true,
+  "description": "Gioco a squadre da tavola: pesca una parola e falla indovinare.",
+  "scripts": {
+    "test": "node --test",
+    "test:ui": "playwright test",
+    "test:ui:lungo": "playwright test test-ui/partite.spec.js"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

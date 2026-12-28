@@ -1,0 +1,601 @@
+# Voci tolte dalla lista: una per riga. Composte troppo descrittive o poco adatte al gioco.
+acquario di casa
+altoparlante intelligente
+archivio cartaceo
+arco naturale
+bastone ortopedico
+betoniera da cantiere
+biscotto al burro
+bocca del vulcano
+borsa del ghiaccio
+borsa della spesa
+bottiglia di vetro
+brodo vegetale
+buono sconto
+busta di plastica
+busto ortopedico
+caffè macinato
+calamita da frigo
+calendario da muro
+campo di girasoli
+campo di grano
+cannella in polvere
+cantiere edile
+caramella balsamica
+cartellino del prezzo
+cartellino presenze
+cascata ghiacciata
+casco da cantiere
+castagno secolare
+cerotto medicato
+cesta dei giochi
+cestino della carta
+ciotola del gatto
+codice prezzo
+collare cervicale
+cono vulcanico
+cornice digitale
+cuccia del cane
+cuscino cervicale
+cuscino decorativo
+custodia degli occhiali
+divisa da lavoro
+esame di guida
+etichetta adesiva
+fango termale
+ferie estive
+fiori di campo
+foglia d'acero
+foglia secca
+forbici chirurgiche
+fragolina di bosco
+funghi porcini
+fungo velenoso
+gancio adesivo
+gelato alla crema
+ghianda di quercia
+gilet arancione
+ginnastica posturale
+giubbotto catarifrangente
+grotta marina
+gru edile
+gruccia per abiti
+guanti sterili
+lampada da scrivania
+lettino dell'ospedale
+libreria a muro
+magazzino merci
+mantello rosso
+mappa stradale
+maschera nera
+miele d'acacia
+mirtillo selvatico
+misuratore di pressione
+more di rovo
+muschio verde
+nastro bagagli
+nastro da pacchi
+ninfea bianca
+officina meccanica
+olive nere
+orario dei treni
+ortensia blu
+osso di gomma
+palude salmastra
+panna da cucina
+papaveri rossi
+parcheggio a pagamento
+passo di montagna
+pepe nero
+peperoncino piccante
+pigna di pino
+pilota d'aereo
+plastico architettonico
+pratica burocratica
+progetto edilizio
+quercia secolare
+radice aerea
+riunione di lavoro
+sacchetto di carta
+sale grosso
+scarpe antinfortunistiche
+scatola dei ricordi
+scatolone di cartone
+scorza di limone
+scrivania in legno
+secchio del latte
+sedia da ufficio
+sedia girevole
+sentiero di montagna
+siepe di alloro
+sorgente termale
+specchio del camerino
+stagno delle rane
+strisce blu
+tartufo bianco
+tenda della doccia
+tonno in scatola
+torre di guardia
+torta al cioccolato
+triangolo di emergenza
+trifoglio bianco
+tronco cavo
+tuta da lavoro
+volantino delle offerte
+vulcano attivo
+zucchero a velo
+zucchero di canna
+abete rosso
+chiavi di casa
+foto ricordo
+crostata di frutta
+scontrino fiscale
+vite senza fine
+cappello a punta
+cappello di paglia
+cavallo alato
+canna da irrigazione
+tessera fedeltà
+registratore di cassa
+borsa dell'acqua calda
+colla a caldo
+nastro isolante
+sacco della spazzatura
+guanti di gomma
+album di famiglia
+latte macchiato
+ruota di scorta
+uno
+link
+fan
+post
+like
+hashtag
+file
+cotton
+nottolino
+uccisione
+nudità
+autoreggenti
+lucertola verde
+lime kaffir
+banana verde
+pera williams
+zucchina trombetta
+strega comanda colore
+un due tre stella
+account
+
+# Revisione di dicembre 2026
+# Doppioni: una forma corta, un diminutivo o un sinonimo stretto di una parola già presente
+auto
+bici
+foto
+aeroplano
+app
+micio
+cagnolino
+cavallino
+casetta
+bottiglietta
+scatoletta
+zainetto
+valigetta
+vasetto
+borsetta
+bracciale
+cappellino
+cesto
+tazzina
+lenzuola
+caminetto
+terrazza
+scaletta
+statuetta
+giardino pubblico
+noce di cocco
+pop-corn
+barchetta
+bicchierino
+bambolotto
+cassettina
+coltellino
+coppetta
+crostatina
+divanetto
+fazzolettino
+forbicine
+frittatina
+gabbietta
+galletto
+lavagnetta
+maialino
+martelletto
+monetina
+ombrellino
+pallina
+pentolino
+pesciolino
+piattino
+pomodorino
+porcellino
+spugnetta
+statuina
+tortina
+vetrinetta
+villetta
+gessetto
+ciambellina
+fornellino
+negozietto
+pettinino
+quadernone
+sposino
+margheritina
+mattino
+stendibiancheria
+posacenere
+thermos
+puff
+phon
+milkshake
+cocomero
+basket
+omelette
+pescecane
+fornaio
+tata
+sandwich
+susina
+weekend
+chewing gum
+couscous
+lite
+litigata
+riciclaggio
+menzogna
+ira
+collera
+timore
+allegrezza
+letizia
+gaiezza
+contentezza
+mestizia
+fraternità
+viltà
+sbaglio
+compera
+calcio balilla
+corna
+# Doppioni maschile e femminile della stessa parola (resta una forma)
+amica
+bambina
+ragazza
+fidanzata
+attrice
+figlia
+nonna
+zia
+maestra
+ballerino
+commessa
+sarta
+suocero
+sposo
+# Composte che ripetono una parola già presente o sono solo descrittive
+arancia rossa
+cigno nero
+oca selvatica
+orso bruno
+lupo artico
+panda rosso
+pinguino imperatore
+bandiera rossa
+bastone da passeggio
+banco da lavoro
+cavolo cappuccio
+gonna a pieghe
+mezzi guanti
+tuta da ginnastica
+chiave a pappagallo
+sega circolare
+brodo di carne
+fondo di cottura
+caffè lungo
+tè freddo
+tè verde
+tavoletta di cioccolato
+erba medica
+corda per saltare
+metro a nastro
+rifugio alpino
+vaso di fiori
+acqua frizzante
+acqua minerale
+aglio orsino
+peperone rosso
+pompelmo rosa
+ribes rosso
+volpe artica
+regalo di natale
+succo di frutta
+olio d'oliva
+carrello della spesa
+cestino della spesa
+casco da moto
+cartello stradale
+distributore automatico
+occhiali da vista
+sciroppo per la tosse
+spazzola di ferro
+trapano a percussione
+chiave a brugola
+gilet di lana
+cassa automatica
+colla di pesce
+navigatore satellitare
+spray nasale
+città d'arte
+latte di soia
+cardo mariano
+sedano rapa
+uovo di cioccolato
+colomba pasquale
+stella cometa
+pomodoro ciliegino
+pacco regalo
+pallina di natale
+sagra paesana
+presepe vivente
+falò di san giovanni
+corteo storico
+giostra cavalleresca
+maschera di carnevale
+latte di mandorla
+gallo cedrone
+# Non sono nomi, o sono ambigui con aggettivi, avverbi e preposizioni
+caldo
+freddo
+media
+prima
+secondo
+passato
+verso
+via
+stop
+fritto
+croccante
+estratto
+battuto
+circolare
+straordinario
+diplomatico
+piana
+cava
+supporto
+motivo
+faccenda
+inglese
+italiano
+area
+era
+resto
+retta
+giro
+pratica
+stato
+visto
+mensile
+brutto
+bene
+male
+presente
+fine
+massimo
+minimo
+doppio
+triplo
+terzo
+quarto
+totale
+nulla
+ammobiliato
+andata
+ovale
+stretta
+carica
+certosino
+# Nomi propri, marchi, nazionalità
+nutella
+lego
+forza quattro
+monopoli
+superenalotto
+memory
+shanghai
+colosseo
+pegaso
+montgomery
+catalogna
+morena
+salvatore
+germano
+bob
+persiano
+maltese
+indiano
+castellano
+# Inglese tecnico o poco chiaro a tavola
+top
+body
+box
+server
+social
+software
+tester
+badge
+chip
+cloud
+coupon
+cover
+display
+gate
+hardware
+pop
+smash
+touch
+tour
+ginger
+backstage
+budget
+export
+import
+hit
+look
+master
+stage
+remix
+jingle
+soul
+country
+folk
+metal
+punk
+techno
+swing
+twist
+# Troppo rare o regionali, o poco adatte
+cappio
+gavetta
+flessibile
+fiche
+fascetta
+vescicola
+pianoro
+possessore
+creatore
+sfidante
+agar
+anolini
+malloreddus
+giuggiolo
+multimetro
+optometrista
+portariviste
+portulaca
+sorba
+starna
+# Parole burocratiche o astratte senza appigli per spiegarle
+adeguatezza
+accuratezza
+affidabilità
+anzianità
+austerità
+autenticità
+autorevolezza
+brillantezza
+casualità
+compattezza
+concretezza
+continuità
+convenienza
+correttezza
+decenza
+densità
+docilità
+eccentricità
+essenzialità
+fiacchezza
+finezza
+fluidità
+imparzialità
+incoerenza
+irruenza
+levità
+limpidezza
+lungimiranza
+magnanimità
+mitezza
+mobilità
+neutralità
+nitidezza
+oggettività
+ordinarietà
+passività
+pesantezza
+piacevolezza
+pienezza
+praticità
+precarietà
+prestanza
+prontezza
+prossimità
+quotidianità
+rarità
+regolarità
+rigidità
+robustezza
+rozzezza
+rudezza
+ruvidezza
+sacralità
+sanità
+scarsità
+schiettezza
+scioltezza
+segretezza
+sobrietà
+socievolezza
+solennità
+sottigliezza
+suscettibilità
+tempestività
+unicità
+universalità
+utilità
+validità
+veridicità
+vastità
+beatitudine
+benevolenza
+costernazione
+cruccio
+languore
+struggimento
+trepidazione
+turbamento
+noncuranza
+ufficializzazione
+acquisizione
+allacciamento
+annullamento
+attraversamento
+avvio
+cancellazione
+concessione
+consultazione
+contrattazione
+convocazione
+detenzione
+dimissione
+distribuzione
+eliminazione
+fabbricazione
+lavorazione
+misurazione
+mobilitazione
+pesata
+reclutamento
+registrazione
+restituzione
+sgombero
+smentita
+sospensione
+spostamento
+stiratura
+verniciatura
+formulario
+cerimoniale
+# Trovata con strumenti/controlla_nomi.py: è un verbo
+russare

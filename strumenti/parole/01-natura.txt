@@ -1,0 +1,27 @@
+# Formato: una riga "= categoria | concretezza" (5 = concretissimo, 1 = astrattissimo), poi le parole separate da spazi.
+# Una parola per lemma: singolare oppure plurale, mai entrambi.
+# Le parole composte si scrivono con il trattino basso: pesce_spada.
+
+= animali domestici e da fattoria | 5
+cane gatto cavallo mucca maiale pecora capra gallina gallo pulcino coniglio asino mulo toro vitello agnello oca anatra tacchino criceto pappagallo canarino pesciolino porcellino cucciolo gattino puledro capretto maialino bue
+
+= animali selvatici | 5
+leone tigre elefante giraffa zebra scimmia gorilla orso lupo volpe cervo cinghiale lepre scoiattolo riccio talpa topo ratto pipistrello canguro koala panda rinoceronte ippopotamo coccodrillo serpente lucertola tartaruga rana rospo cammello dromedario lama struzzo pinguino foca tricheco orca balena delfino squalo polpo medusa granchio aragosta gambero cozza vongola ostrica lumaca chiocciola lombrico ragno scorpione formica ape vespa calabrone mosca zanzara farfalla falena bruco coccinella cavalletta grillo cicala libellula scarafaggio pulce zecca pidocchio aquila falco gufo civetta corvo gabbiano piccione passero rondine merlo pettirosso cigno fenicottero pellicano picchio colibrì airone cicogna pavone fagiano quaglia struzzo avvoltoio condor camaleonte iguana geco vipera cobra pitone anaconda leopardo ghepardo giaguaro puma lince iena sciacallo bisonte alce renna stambecco camoscio marmotta castoro lontra donnola furetto tasso istrice armadillo formichiere bradipo opossum procione suricato facocero gnu antilope gazzella okapi tapiro lemure orango scimpanzé babbuino mandrillo trota salmone tonno merluzzo sardina acciuga sgombro orata branzino anguilla luccio carpa pesce_spada razza cavalluccio_marino stella_marina riccio_di_mare corallo spugna seppia calamaro paguro lucciola termite pinguino tarantola mantide zebra dinosauro mammut drago unicorno sirena
+
+= piante, fiori, alberi | 5
+albero fiore pianta erba foglia ramo radice tronco seme germoglio cespuglio siepe prato bosco foresta rosa tulipano margherita girasole viola violetta giglio orchidea papavero ciclamino geranio garofano narciso iris lavanda gelsomino mimosa ortensia azalea camelia magnolia glicine edera muschio felce cactus fungo quercia pino abete faggio betulla salice pioppo olmo acero cipresso castagno noce ulivo palma baobab sequoia bambù canna giunco ninfea alga trifoglio quadrifoglio ortica cardo spina rovo agrifoglio vischio basilico prezzemolo rosmarino salvia menta origano timo alloro erba_cipollina cannella zenzero vaniglia pigna ghianda castagna corteccia linfa petalo stelo bocciolo polline nettare girasole bonsai stella_alpina tarassaco soffione
+
+= frutta | 5
+mela pera banana arancia mandarino limone pompelmo pesca albicocca ciliegia prugna susina fragola lampone mirtillo mora ribes uva fico melone anguria cocomero ananas kiwi mango papaya cocco avocado melograno cachi nespola mandorla nocciola pistacchio arachide dattero castagna lime clementina giuggiola litchi frutto_della_passione
+
+= verdura e ortaggi | 5
+pomodoro patata carota cipolla aglio zucchina melanzana peperone peperoncino cetriolo lattuga insalata spinaci bietola cavolo cavolfiore broccolo verza cavolo_cappuccio sedano finocchio porro carciofo asparago rucola radicchio zucca fagiolo fagiolino pisello cece lenticchia fava mais rapa ravanello barbabietola scalogno cardo topinambur soia oliva cappero germogli
+
+= paesaggio e natura | 5
+montagna collina valle pianura vulcano cratere ghiacciaio grotta caverna scogliera spiaggia sabbia duna deserto oasi isola penisola golfo baia laguna lago stagno palude fiume torrente ruscello cascata sorgente mare oceano onda marea scoglio roccia sasso ciottolo pietra masso sentiero cima vetta crinale burrone canyon savana giungla tundra prateria steppa campo frutteto vigneto orto giardino stagno pozza fango terra polvere ghiaia argilla lava cenere fumo nuvola cielo arcobaleno stella pianeta luna sole cometa meteorite asteroide galassia nebulosa costellazione orizzonte alba tramonto
+
+= meteo e fenomeni | 4
+pioggia neve grandine nebbia vento brezza bufera tempesta temporale fulmine tuono lampo uragano tornado ciclone tsunami terremoto alluvione valanga frana siccità gelo brina rugiada ghiaccio pozzanghera nuvolone acquazzone schiarita afa caldo freddo umidità ondata_di_calore aurora eclissi
+
+= materiali e sostanze | 4
+legno ferro acciaio rame oro argento bronzo ottone alluminio piombo stagno platino ferro_battuto plastica vetro cristallo ceramica porcellana terracotta marmo granito cemento mattone gesso calce cera carta cartone stoffa cotone lana seta lino velluto pelle cuoio gomma sughero corda spago filo nylon pietra diamante rubino smeraldo zaffiro perla ambra corallo carbone petrolio benzina gasolio gas olio acqua sale zucchero farina miele latte inchiostro vernice colla sapone schiuma ghiaccio vapore fumo sabbia polvere ruggine cenere cristallo quarzo magnete
