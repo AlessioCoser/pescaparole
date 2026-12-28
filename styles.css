@@ -60,11 +60,13 @@ button:disabled { cursor: default; }
 .infotxt p, .infotxt ul, .infotxt ol { margin: 0 0 12px; }
 .infotxt ul, .infotxt ol { padding-left: 22px; }
 .infotxt li { margin-bottom: 4px; }
-.infotxt hr { margin: 18px 0 0; border: 0; border-top: 2px solid var(--border); opacity: .15; }
+.infotxt hr { margin: 18px 0 0; border: 0; border-top: 2px solid var(--text); opacity: .15; }
 .infotxt h3 { margin: 14px 0 6px; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
 .infotxt svg { vertical-align: -2px; }
 .infotxt .firma { margin-top: 18px; font-size: 14px; font-weight: 700; color: var(--muted); }
 .infotxt a { color: var(--text); }
+/* sottolineato a pennarello, diverso dal link */
+.infotxt u { text-decoration: underline 4px var(--sec); text-underline-offset: 1px; text-decoration-skip-ink: none; font-weight: 700; }
 .seg { display: flex; gap: 4px; padding: 4px; background: var(--surface); border: 3px solid var(--border); border-radius: 999px; box-shadow: 3px 3px 0 var(--border); }
 .seg button { flex: 1; min-height: 44px; border: none; border-radius: 999px; background: transparent; color: var(--text); font-weight: 800; font-size: 15px; padding: 0 2px; }
 .seg button[aria-checked="true"] { background: var(--primary); color: var(--onp); }

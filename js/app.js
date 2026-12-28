@@ -309,10 +309,9 @@
       '<div class="infotxt">' +
       '<p>Pescaparole serve a giocare con le parole in compagnia. A ogni turno vi dà una parola da far indovinare e intanto tiene il tempo e i punti delle squadre. Come farla indovinare lo decidete voi.</p>' +
       titolo('Qualche idea') + '<ul>' +
-      '<li>Descriverla senza mai dirla.</li>' +
-      '<li>Mimarla, senza parlare.</li>' +
-      '<li>Disegnarla su un foglio o su una lavagna.</li>' +
-      '<li>Dare un solo indizio, con un solo tentativo.</li>' +
+      '<li><u>Descriverla</u> senza mai dirla.</li>' +
+      '<li><u>Mimarla</u>, senza parlare.</li>' +
+      '<li><u>Disegnarla</u> su un foglio o su una lavagna.</li>' +
       '<li>Oppure inventarvi un gioco vostro.</li></ul>' +
       '<p>Prima di cominciare, mettetevi d\u2019accordo sulle regole: cosa è vietato, cosa è permesso?</p>' +
       titolo('Come funziona l\u2019app') + '<ol>' +
