@@ -225,7 +225,7 @@
         '<button class="ico" data-a="reroll" data-v="' + i + '" aria-label="Nome casuale per la squadra ' + (i + 1) + '">' + svg(I.shuffle, 22, 2.2) + '</button>' +
         '<button class="ico" data-a="removeTeam" data-v="' + i + '" aria-label="Rimuovi squadra ' + (i + 1) + '"' + (n <= 2 ? ' disabled' : '') + '>' + svg(I.x, 22, 2.2) + '</button></div>';
     }).join('');
-    var salti = c.skips === 0 ? 'nessun salto' : plurale(c.skips, 'salto', 'salti');
+    var salti = p.saltiInfiniti() ? 'salti infiniti' : (c.skips === 0 ? 'nessun salto' : plurale(c.skips, 'salto', 'salti'));
     var riassunto = c.time + ' s · ' + salti + ' · ' + plurale(c.rounds, 'giro', 'giri') + ' · tema ' + { auto: 'auto', light: 'chiaro', dark: 'scuro' }[pref.theme];
     return '<div class="screen pg" data-k="scr-setup">' + logo() +
       '<div style="flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px">' +
@@ -256,7 +256,7 @@
       '<div class="sheet sheetin" data-k="sheet-set" role="dialog" aria-modal="true" aria-label="Altre impostazioni"><div class="grab"></div>' +
       '<div class="f" style="font-size: 24px; margin-bottom: 2px">Altre impostazioni</div>' +
       step('time', 'Tempo', 'per turno', c.time + ' s', 'Meno tempo', 'Più tempo') +
-      step('skips', 'Salti', 'per turno, non tolgono punti', String(c.skips), 'Meno salti', 'Più salti') +
+      step('skips', 'Salti', 'per turno, non tolgono punti', p.saltiInfiniti() ? '<span aria-label="infiniti">∞</span>' : String(c.skips), 'Meno salti', p.saltiInfiniti() ? 'Più salti' : (c.skips === 5 ? 'Salti infiniti' : 'Più salti')) +
       step('rounds', 'Giri', 'circa ' + p.durataStimata() + ' min con ' + n + ' squadre', String(c.rounds), 'Meno giri', 'Più giri') +
       '<div class="row"><div class="txt"><div class="t">Tema</div></div><div class="seg small3" role="radiogroup" aria-label="Tema">' + TEMI.map(function (o) {
         return '<button role="radio" aria-checked="' + (o[0] === pref.theme) + '" data-a="theme" data-v="' + o[0] + '">' + o[1] + '</button>';
@@ -281,7 +281,7 @@
 
   function ready() {
     var s = p.s, c = s.cfg;
-    var salti = c.skips === 0 ? 'Niente salti in questa partita.' : (c.skips === 1 ? '1 salto a disposizione, non toglie punti.' : c.skips + ' salti a disposizione, non tolgono punti.');
+    var salti = p.saltiInfiniti() ? 'Salti infiniti, non tolgono punti.' : c.skips === 0 ? 'Niente salti in questa partita.' : (c.skips === 1 ? '1 salto a disposizione, non toglie punti.' : c.skips + ' salti a disposizione, non tolgono punti.');
     var info = function (ico, t) { return '<div>' + svg(ico, 24, 2.4) + '<span>' + t + '</span></div>'; };
     return '<div class="screen ready wipe" data-k="scr-ready' + s.team + '-' + s.round + '" style="' + colori(s.team) + '">' +
       '<div class="top"><span style="flex: 1">Si parte · ' + giro(s.round) + '</span>' + exitBtn() + '</div>' +
@@ -337,8 +337,9 @@
       bottoni = '<div class="pzbtn" data-k="b-pause"><button class="btn row2 press" data-a="askExit">' + svg(I.exit, 20, 2.6) + 'Esci</button>' +
         '<button class="btn main press" data-a="pause" style="font-size: 21px">' + PLAY + 'Riprendi</button></div>';
     } else if (playing) {
-      bottoni = '<div data-k="b-live"><button class="btn press" data-a="skip"' + (s.skips === 0 ? ' disabled' : '') + '>Salta<small>' +
-        (s.skips === 0 ? 'finiti' : s.skips + (s.skips === 1 ? ' rimasto' : ' rimasti')) + '</small></button>' +
+      var inf = p.saltiInfiniti(), nessuno = !inf && s.skips === 0;
+      bottoni = '<div data-k="b-live"><button class="btn press" data-a="skip"' + (nessuno ? ' disabled' : '') + '>Salta<small>' +
+        (inf ? 'infiniti' : nessuno ? 'finiti' : s.skips + (s.skips === 1 ? ' rimasto' : ' rimasti')) + '</small></button>' +
         '<button class="btn main press" data-a="guess">' + svg(I.check, 24, 2.8) + 'Indovinato</button></div>';
     } else {
       bottoni = '<div class="ghost btnout" data-k="b-ghost" aria-hidden="true"><div></div><div></div></div>' +

@@ -9,10 +9,11 @@
   var PUNTI_MISTA = { facile: 1, media: 2, difficile: 3 };
   var LIMITI = {
     time: { min: 30, max: 120, step: 10 },
-    skips: { min: 0, max: 5, step: 1 },
+    skips: { min: 0, max: 6, step: 1 }, // 6 = infiniti
     rounds: { min: 1, max: 21, step: 1 }
   };
   var MAX_SQUADRE = 6, MIN_SQUADRE = 2, MAX_NOME = 22;
+  var SALTI_INFINITI = 6; // l'ultimo passo del selettore dei salti
   var IN_PARTITA = ['ready', 'turn', 'timeup', 'recap', 'resume'];
 
   function clona(o) { return JSON.parse(JSON.stringify(o)); }
@@ -76,6 +77,7 @@
     if (isNaN(v)) return;
     this.s.cfg[chiave] = Math.min(L.max, Math.max(L.min, v));
   };
+  P.saltiInfiniti = function () { return this.s.cfg.skips === SALTI_INFINITI; };
   P.passo = function (chiave, verso) { this.imposta(chiave, this.s.cfg[chiave] + verso * LIMITI[chiave].step); };
   P.durataStimata = function () {
     var c = this.s.cfg;
@@ -181,9 +183,10 @@
 
   P.salta = function () {
     var s = this.s;
-    if (s.screen !== 'turn' || s.paused || s.skips <= 0 || this.aggiorna()) return false;
+    var infiniti = this.saltiInfiniti();
+    if (s.screen !== 'turn' || s.paused || (!infiniti && s.skips <= 0) || this.aggiorna()) return false;
     s.words.push({ w: s.cur.w, ok: false, why: 'skip', pts: s.cur.pts });
-    s.skips -= 1;
+    if (!infiniti) s.skips -= 1;
     s.cur = this.pesca();
     return true;
   };
@@ -223,7 +226,7 @@
   };
   P.riprendiPartita = function () { var s = this.s; if (s.screen !== 'resume') return; s.screen = s.back || 'ready'; s.back = ''; };
 
-  var Logica = { Partita: Partita, NOMI: NOMI, LIVELLI: LIVELLI, LIMITI: LIMITI, MAX_SQUADRE: MAX_SQUADRE, MIN_SQUADRE: MIN_SQUADRE, MAX_NOME: MAX_NOME };
+  var Logica = { Partita: Partita, NOMI: NOMI, LIVELLI: LIVELLI, LIMITI: LIMITI, MAX_SQUADRE: MAX_SQUADRE, MIN_SQUADRE: MIN_SQUADRE, MAX_NOME: MAX_NOME, SALTI_INFINITI: SALTI_INFINITI };
   if (typeof module === 'object' && module.exports) module.exports = Logica;
   else root.Logica = Logica;
 })(this);

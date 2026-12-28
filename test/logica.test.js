@@ -48,7 +48,7 @@ test('impostazioni: limiti di tempo, salti e giri', () => {
   assert.equal(p.s.cfg.time, 30);
   for (let i = 0; i < 20; i++) p.passo('time', 1);
   assert.equal(p.s.cfg.time, 120);
-  p.imposta('skips', 9); assert.equal(p.s.cfg.skips, 5);
+  p.imposta('skips', 9); assert.equal(p.s.cfg.skips, 6, 'il massimo è infiniti');
   p.imposta('skips', -1); assert.equal(p.s.cfg.skips, 0);
   p.imposta('rounds', 50); assert.equal(p.s.cfg.rounds, 21);
   p.imposta('rounds', 0); assert.equal(p.s.cfg.rounds, 1);
@@ -289,4 +289,19 @@ test('orologio del telefono che torna indietro: il tempo non supera quello del t
   assert.equal(p.rimasto(), 60000);
   orologio.t += 60000;
   assert.equal(p.aggiorna(), 'fine');
+});
+
+test('salti infiniti: si salta quanto si vuole, senza perdere punti', () => {
+  const { p, orologio } = nuova();
+  for (let i = 0; i < 10; i++) p.passo('skips', 1);
+  assert.equal(p.saltiInfiniti(), true);
+  p.iniziaPartita(); p.iniziaTurno();
+  for (let i = 0; i < 12; i++) assert.ok(p.salta(), 'salto ' + (i + 1));
+  p.indovinato();
+  orologio.t += 60000; p.aggiorna();
+  assert.equal(p.okPunti(), 1);
+  assert.equal(p.s.words.filter((x) => x.why === 'skip').length, 12);
+  p.passo('skips', -1);
+  assert.equal(p.saltiInfiniti(), false);
+  assert.equal(p.s.cfg.skips, 5);
 });
