@@ -186,3 +186,41 @@ test('con i salti infiniti anche le pause sono infinite', async ({ page }) => {
     await expect(page.locator('[data-k=pz]')).toBeEnabled();
   }
 });
+
+// riepilogo con n squadre e un certo numero di parole, caricato direttamente dallo stato salvato
+async function riepilogo(page, n, parole, altezza) {
+  await page.setViewportSize({ width: 390, height: altezza });
+  const nomi = ['Le Lumache Turbo', 'Le Frittelle', 'I Carciofi', 'Le Olive Nere', 'I Peperoncini', 'Gli Gnocchi'].slice(0, n);
+  const stato = {
+    v: 1, screen: 'recap', back: '', teams: nomi, cfg: { diff: 'media', time: 60, skips: 2, rounds: 11 },
+    team: 0, round: 2, scores: nomi.map((_, i) => 5 - i),
+    words: Array.from({ length: parole }, (_, i) => ({ w: 'parola ' + i, ok: true, why: '', pts: 1 })),
+    cur: null, end: 0, left: 0, paused: false, pzUsed: false, skips: 2, early: false,
+  };
+  await apriApp(page, { prima: (pg) => pg.addInitScript((st) => localStorage.setItem('pescaparole.partita', JSON.stringify(st)), stato) });
+  return page.evaluate(() => {
+    const rank = document.querySelector('.rankfit .rank');
+    return {
+      colonne: getComputedStyle(rank).gridTemplateColumns.split(' ').length,
+      // spazio vuoto tra la classifica e «Passa il telefono», oltre alla distanza normale tra i blocchi (12 px)
+      vuoto: Math.round(document.querySelector('.next').getBoundingClientRect().top - [...rank.children].at(-1).getBoundingClientRect().bottom - 12),
+      scorre: document.documentElement.scrollHeight > innerHeight,
+    };
+  });
+}
+
+test('riepilogo: con poche parole la classifica sta su una colonna e riempie lo spazio', async ({ page }) => {
+  const r = await riepilogo(page, 6, 1, 660);
+  expect(r.colonne).toBe(1);
+  expect(r.vuoto).toBeLessThanOrEqual(4);
+  expect(r.scorre).toBe(false);
+});
+
+test('riepilogo: con tante parole la classifica passa a due colonne, senza vuoti e senza scorrere', async ({ page }) => {
+  for (const parole of [3, 9]) {
+    const r = await riepilogo(page, 6, parole, 660);
+    expect(r.colonne, parole + ' parole').toBe(2);
+    expect(r.vuoto, parole + ' parole').toBeLessThanOrEqual(16);
+    expect(r.scorre).toBe(false);
+  }
+});

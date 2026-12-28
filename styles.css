@@ -168,6 +168,19 @@ button:disabled { cursor: default; }
 .fix button[aria-pressed="true"] { background: var(--primary); color: var(--onp); }
 .rank { display: grid; grid-template-columns: minmax(0, 1fr); column-gap: 16px; }
 .rank.two { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+/* riepilogo: la classifica occupa lo spazio che avanza dalla lista delle parole.
+   Le righe si allargano da 30 a 56 px per riempirlo. Con più di 3 squadre si parte da due colonne
+   e si passa a una quando c'è altezza per tutte le righe da 30 px. */
+.rankbox { flex: 1 1 0; display: flex; flex-direction: column; }
+.rankfit { flex: 1 1 0; container: classifica / size; }
+.rankfit > .rank { height: 100%; grid-auto-rows: minmax(30px, 56px); align-content: start; }
+.rankfit > .rank .rrow { min-height: 0; }
+.rankfit.r2 { min-height: 60px; } .rankfit.r3 { min-height: 90px; }
+.rankfit.r4 { min-height: 60px; } .rankfit.r5, .rankfit.r6 { min-height: 90px; }
+.rankfit.r4 > .rank, .rankfit.r5 > .rank, .rankfit.r6 > .rank { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+@container classifica (min-height: 120px) { .rankfit.r4 > .rank { grid-template-columns: minmax(0, 1fr); } }
+@container classifica (min-height: 150px) { .rankfit.r5 > .rank { grid-template-columns: minmax(0, 1fr); } }
+@container classifica (min-height: 180px) { .rankfit.r6 > .rank { grid-template-columns: minmax(0, 1fr); } }
 .rrow { display: flex; align-items: center; gap: 8px; min-height: 34px; min-width: 0; }
 .rank.col { display: flex; flex-direction: column; min-height: 0; }
 .rank.col .rrow { flex: 0 1 34px; min-height: 24px; }

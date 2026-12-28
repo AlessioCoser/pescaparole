@@ -402,7 +402,8 @@
       '<div class="list' + (s.words.length > 4 ? ' long' : '') + '">' + (righe || '<div class="wrow"><div class="w" style="color: var(--muted)">Nessuna parola in questo turno</div></div>') + '</div></div>' +
       (s.words.length ? '<div class="fix"><div class="small" style="font-size: 14px">' + (ui.editing ? 'Tocca un\u2019icona per cambiarla' : 'Una parola è sbagliata?') + '</div>' +
         '<button class="f press" data-a="toggleEdit" aria-pressed="' + ui.editing + '">' + (ui.editing ? 'Fatto' : 'Correggi') + '</button></div>' : '') +
-      '<div style="display: flex; flex-direction: column; flex-shrink: 0"><div class="label" style="margin-bottom: 2px">Classifica</div>' + classifica(n > 3 ? 'two' : '') + '</div>' +
+      // la classifica prende lo spazio che avanza: una colonna se ci sta, se no due (lo decide il CSS)
+      '<div class="rankbox"><div class="label" style="margin-bottom: 2px">Classifica</div><div class="rankfit r' + n + '">' + classifica('fit') + '</div></div>' +
       '<div class="next" style="' + stile + '"><div style="display: flex; flex-direction: column; gap: 2px"><div class="k">' + kicker + '</div>' +
       '<div class="f">' + esc(nome) + '</div></div>' +
       '<button class="f press" data-a="' + (last ? 'toFinal' : 'start') + '">' + (last ? 'Vedi la classifica' : 'Sono pronto') + '</button></div></div>';
