@@ -13,7 +13,7 @@
   if (typeof pref.sound !== 'boolean') pref.sound = true;
 
   // stato solo grafico (animazioni, pannelli): non si salva
-  var ui = { sheet: false, exit: false, editing: false, added: -1, k: 0, prev: null, hk: '', busy: false, popN: 0, lastPts: 1, pzAnim: '', lastSec: null, timer: 0, busyT: 0 };
+  var ui = { sheet: false, info: false, exit: false, editing: false, added: -1, k: 0, prev: null, hk: '', busy: false, popN: 0, lastPts: 1, pzAnim: '', lastSec: null, timer: 0, busyT: 0 };
 
   // ---------- salvataggio ----------
   function leggi(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -47,7 +47,8 @@
     phone: '<rect x="7" y="3" width="10" height="18" rx="2.5"></rect><path d="M11 17.5h2"></path>',
     trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0V4z"></path><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"></path><path d="M12 13v4M8.5 20h7M10 17h4"></path>',
     exit: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"></path><path d="M10 8l-4 4 4 4M6 12h9"></path>',
-    pause: '<path d="M9 5v14M15 5v14"></path>'
+    pause: '<path d="M9 5v14M15 5v14"></path>',
+    help: '<circle cx="12" cy="12" r="9.2"></circle><path d="M9.4 9.4a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.3 1-1.3 1.9v.4"></path><circle cx="12" cy="17.2" r=".5" fill="currentColor"></circle>'
   };
   var PLAY = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>';
   var MOTIVO = { skip: ['Saltata', I.skip], time: ['Tempo scaduto', I.time], pause: ['Scartata in pausa', I.pause], manual: ['Non valida', I.x] };
@@ -151,6 +152,8 @@
     diff: function (v) { p.imposta('diff', v); },
     openSheet: function () { ui.sheet = true; },
     closeSheet: function () { ui.sheet = false; },
+    openInfo: function () { ui.info = true; },
+    closeInfo: function () { ui.info = false; pref.infoVista = true; },
     stepDown: function (k) { p.passo(k, -1); },
     stepUp: function (k) { p.passo(k, 1); },
     theme: function (v) { pref.theme = v; },
@@ -215,7 +218,7 @@
     if (el.matches && el.matches('[data-rename]')) { p.rinomina(Number(el.getAttribute('data-rename')), el.value); salva(); render(); }
   });
   app.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { if (ui.exit) { ui.exit = false; render(); } else if (ui.sheet) { ui.sheet = false; render(); } }
+    if (e.key === 'Escape') { if (ui.exit) { ui.exit = false; render(); } else if (ui.sheet) { ui.sheet = false; render(); } else if (ui.info) { azioni.closeInfo(); dopo(); } }
     if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-rename]')) e.target.blur();
   });
   function dopo() { salva(); avviaTimer(); render(); schermoAcceso(); }
@@ -257,7 +260,8 @@
     }).join('');
     var salti = p.saltiInfiniti() ? 'salti infiniti' : (c.skips === 0 ? 'nessun salto' : plurale(c.skips, 'salto', 'salti'));
     var riassunto = minuti(c.time) + ' min · ' + salti + ' · ' + plurale(c.rounds, 'giro', 'giri') + ' · tema ' + { auto: 'auto', light: 'chiaro', dark: 'scuro' }[pref.theme];
-    return '<div class="screen pg" data-k="scr-setup">' + logo() +
+    return '<div class="screen pg" data-k="scr-setup"><div class="toprow">' + logo() +
+      '<button class="ico" data-a="openInfo" aria-label="Come si gioca">' + svg(I.help, 26, 2.2) + '</button></div>' +
       '<div style="flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px">' +
       '<div class="teams-head"><div class="label">Squadre</div>' +
       (n < 6 ? '<button class="addbtn" data-a="addTeam">' + svg(I.plus, 18, 2.6) + 'Aggiungi</button>' : '<div class="small">massimo 6</div>') + '</div>' +
@@ -294,6 +298,36 @@
       '<div class="row"><div class="txt"><div class="t">Suoni</div><div class="h">parole, pausa, ultimi secondi e fine</div></div>' +
       '<button class="switch" role="switch" aria-checked="' + pref.sound + '" aria-label="Suoni" data-a="sound"><span></span></button></div>' +
       '<div style="margin-top: 10px">' + big('Fatto', 'closeSheet', { h: 56, fs: 20 }) + '</div></div>';
+  }
+
+  // La pagina che spiega l'app: si apre dal «?» della prima schermata, e da sola alla prima apertura.
+  function infoSheet() {
+    var idea = function (t, d) { return '<li><b>' + t + '</b> ' + d + '</li>'; };
+    return '<button class="veil fadein" data-k="veil-info" data-a="closeInfo" aria-label="Chiudi"></button>' +
+      '<div class="sheet sheetin guida" data-k="sheet-info" role="dialog" aria-modal="true" aria-label="Come si gioca"><div class="grab"></div>' +
+      '<div class="f" style="font-size: 26px; line-height: 1.1">Come si gioca</div>' +
+      '<div class="infotxt">' +
+      '<p>Pescaparole è il supporto per giocare con le parole tutti insieme. Pesca le parole, tiene il tempo, conta i punti e dice a chi tocca. Il resto succede intorno al tavolo.</p>' +
+      '<h3>Qualche idea</h3><ul>' +
+      idea('A parole:', 'descrivila senza dirla.') +
+      idea('Con le mani:', 'mimala, senza parlare.') +
+      idea('Con la matita:', 'disegnala su un foglio o su una lavagna.') +
+      idea('Con una parola sola:', 'un indizio solo, e la squadra ha un tentativo.') +
+      idea('Inventate il vostro:', 'canticchiarla, modellarla con la plastilina, quello che volete.') + '</ul>' +
+      '<p>Prima di cominciare, mettetevi d\u2019accordo sulle regole: cosa è vietato, e se vale una parola detta per sbaglio. Si possono anche cambiare a ogni giro.</p>' +
+      '<h3>Come funziona l\u2019app</h3><ol>' +
+      '<li>Fate da 2 a 6 squadre e scegliete la difficoltà.</li>' +
+      '<li>A turno, una persona prende il telefono e pesca una parola.</li>' +
+      '<li>Indovinata? Tocca ' + svg(I.check, 16, 3) + ' e ne arriva un\u2019altra. Troppo difficile? Saltala.</li>' +
+      '<li>Quando scade il tempo, il telefono passa alla squadra dopo.</li>' +
+      '<li>Alla fine dei giri vince chi ha più punti. In caso di pareggio si gioca un giro extra.</li></ol>' +
+      '<h3>Da sapere</h3><ul>' +
+      '<li>In Mista le parole valgono 1, 2 o 3 punti secondo la difficoltà.</li>' +
+      '<li>La pausa ferma il tempo e scarta la parola, perché ormai è già stata vista.</li>' +
+      '<li>Se nasce una discussione, a fine turno potete correggere le parole con «Correggi».</li></ul>' +
+      '<p>Funziona anche senza connessione e non raccoglie nessun dato: tutto resta sul telefono.</p>' +
+      '<p class="firma">Fatto da Alessio Coser · <a href="https://github.com/AlessioCoser/pescaparole" target="_blank" rel="noopener">codice su GitHub</a></p>' +
+      '</div>' + big('Ho capito', 'closeInfo', { h: 56, fs: 20 }) + '</div>';
   }
 
   function exitSheet() {
@@ -471,6 +505,7 @@
       default: html = setup();
     }
     if (s.screen === 'setup' && ui.sheet) html += sheet();
+    if (s.screen === 'setup' && ui.info) html += infoSheet();
     if (ui.exit && p.uscitaPossibile()) html += exitSheet();
     var phone = app.firstElementChild;
     if (!phone || !phone.classList.contains('phone')) { app.innerHTML = '<main class="phone" aria-live="off"></main>'; phone = app.firstElementChild; }
@@ -482,6 +517,7 @@
     p = new Logica.Partita(parole, { stato: leggi(CHIAVI.partita), usate: leggi(CHIAVI.usate) });
     if (p.s.screen === 'turn' && p.s.paused) ui.pzAnim = 'p';
     if (p.s.screen === 'turn' && !p.s.paused && p.aggiorna() === 'fine') salva();
+    if (!pref.infoVista && p.s.screen === 'setup') ui.info = true; // la prima volta la spiegazione si apre da sola
     avviaTimer(); render(); schermoAcceso();
   }
 

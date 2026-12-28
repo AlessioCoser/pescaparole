@@ -16,7 +16,7 @@ e offline. Il README spiega cosa fa ogni file e ogni comando; qui ci sono le reg
   stesso nodo (le animazioni non ripartono); chiave nuova, nodo nuovo (l'animazione d'entrata parte).
   Per far ripartire un'animazione su un nodo che resta, si alternano due classi (`tick-a`/`tick-b`).
 - **Testo dell'utente sempre con `esc()`** (nomi delle squadre).
-- **Nessuna pagina che scorre**, nemmeno a 390×660. Scorre solo la lista del riepilogo.
+- **Nessuna pagina che scorre**, nemmeno a 390×660. Scorrono solo la lista del riepilogo e il testo di «Come si gioca».
 - **Alza `VERSIONE` in `sw.js`** a ogni modifica di un file dell'app, se no i telefoni tengono
   la copia vecchia.
 - **Italiano** per i testi dell'app, i commenti, i nomi nuovi nel codice e i messaggi di commit.

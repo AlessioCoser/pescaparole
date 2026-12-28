@@ -188,7 +188,7 @@ test('con i salti infiniti anche le pause sono infinite', async ({ page }) => {
 });
 
 // riepilogo con n squadre e un certo numero di parole, caricato direttamente dallo stato salvato
-async function riepilogo(page, n, parole, altezza) {
+async function riepilogo(page, n, parole, altezza, opz = {}) {
   await page.setViewportSize({ width: 390, height: altezza });
   const nomi = ['Le Lumache Turbo', 'Le Frittelle', 'I Carciofi', 'Le Olive Nere', 'I Peperoncini', 'Gli Gnocchi'].slice(0, n);
   const stato = {
@@ -197,7 +197,7 @@ async function riepilogo(page, n, parole, altezza) {
     words: Array.from({ length: parole }, (_, i) => ({ w: 'parola ' + i, ok: true, why: '', pts: 1 })),
     cur: null, end: 0, left: 0, paused: false, pzUsed: false, skips: 2, early: false,
   };
-  await apriApp(page, { prima: (pg) => pg.addInitScript((st) => localStorage.setItem('pescaparole.partita', JSON.stringify(st)), stato) });
+  await apriApp(page, { ...opz, prima: (pg) => pg.addInitScript((st) => localStorage.setItem('pescaparole.partita', JSON.stringify(st)), stato) });
   return page.evaluate(() => {
     const rank = document.querySelector('.rankfit .rank');
     return {
@@ -292,4 +292,22 @@ test('app installata su un telefono: niente ridimensionamento, tutto come prima'
   await apriApp(page);
   expect(await page.evaluate(() => window.__misure)).toEqual([]);
   expect(await page.evaluate(() => document.documentElement.classList.contains('finestra'))).toBe(false);
+});
+
+test('come si gioca: si apre da sola solo la prima volta, poi dal «?»', async ({ page }) => {
+  await apriApp(page, { info: true });
+  const foglio = page.locator('[data-k=sheet-info]');
+  await expect(foglio).toBeVisible();
+  await expect(foglio.locator('a[href="https://github.com/AlessioCoser/pescaparole"]')).toHaveCount(1);
+  await page.locator('[data-k=sheet-info] [data-a=closeInfo]').click();
+  await expect(foglio).toHaveCount(0);
+  // alla prossima apertura non si riapre
+  await page.reload();
+  await page.waitForSelector('#app .screen');
+  await expect(foglio).toHaveCount(0);
+  // il «?» la riapre ed Esc la chiude
+  await page.locator('[data-a=openInfo]').click();
+  await expect(foglio).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(foglio).toHaveCount(0);
 });
