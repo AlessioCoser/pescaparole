@@ -2,9 +2,35 @@
 (function (root) {
   'use strict';
 
-  var NOMI = ['Gli Zucchini', 'Polpette Volanti', 'I Tortellini', 'Le Acciughe', 'I Mandarini', 'Le Lumache Turbo',
-    'I Pomodori Ribelli', 'Le Melanzane', 'I Cannoli', 'Le Sardine', 'I Funghetti', 'Le Olive Nere', 'I Carciofi',
-    'Le Frittelle', 'I Ravanelli', 'Le Castagne', 'I Gamberetti', 'Le Ciambelle', 'I Peperoncini', 'Le Patatine'];
+  // Nomi casuali delle squadre: un nome (plurale, con l'articolo) + un aggettivo che concorda.
+  // Gli aggettivi con due forme sono scritti «maschile/femminile»; il genere si ricava dall'articolo.
+  var NOMI = (
+    'I Tortellini|Gli Zucchini|I Mandarini|I Cannoli|I Funghetti|I Carciofi|I Ravanelli|I Gamberetti|I Pomodori|' +
+    'I Fagioli|I Piselli|I Limoni|I Meloni|I Mirtilli|I Biscotti|I Grissini|I Panini|I Bignè|I Babà|I Cornetti|' +
+    'Gli Gnocchi|I Ravioli|I Bomboloni|Le Acciughe|Le Melanzane|Le Sardine|Le Olive|Le Frittelle|Le Castagne|' +
+    'Le Ciambelle|Le Patatine|Le Polpette|Le Lasagne|Le Cipolle|Le Carote|Le Patate|Le Pesche|Le Ciliegie|' +
+    'Le Fragole|Le Banane|Le Noci|Le Focacce|Le Piadine|Le Meringhe|Le Crostate|Le Salsicce|Le Cozze|I Ricci|' +
+    'I Gufi|I Pinguini|I Criceti|I Furetti|I Pulcini|I Canguri|I Bradipi|I Castori|I Delfini|I Polpi|I Granchi|' +
+    'Gli Orsetti|I Leprotti|Le Lumache|Le Galline|Le Oche|Le Papere|Le Volpi|Le Talpe|Le Api|Le Formiche|' +
+    'Le Farfalle|Le Giraffe|Le Zebre|Le Foche|Le Lontre|Le Marmotte|Le Lucciole|Le Mucche|I Mestoli|I Cucchiai|' +
+    'I Pentoloni|I Taglieri|I Frullini|I Tostapane|I Cavatappi|I Fornelli|I Piattini|Le Padelle|Le Pentole|' +
+    'Le Forchette|Le Teiere|Le Moke|Le Tazzine|Le Grattugie|Le Presine|Le Caraffe|Le Scodelle|Le Ciotole|' +
+    'Le Spatole|Le Fruste|Le Posate'
+  ).split('|');
+  var AGGETTIVI = (
+    'Pazzi/Pazze|Matti/Matte|Affamati/Affamate|Scatenati/Scatenate|Dorati/Dorate|Arrabbiati/Arrabbiate|' +
+    'Fritti/Fritte|Volanti|Ribelli|Turbo|Veloci|Felici|Giganti|Furbi/Furbe|Golosi/Golose|Croccanti|Piccanti|' +
+    'Fumanti|Bollenti|Ruggenti|Danzanti|Selvaggi/Selvagge|Spaziali|Atomici/Atomiche|Magici/Magiche|Mitici/Mitiche|' +
+    'Lampo|Ninja|Testardi/Testarde|Infuocati/Infuocate|Ballerini/Ballerine|Allegri/Allegre|Sorridenti|Indomabili|' +
+    'Stellari|Tonanti|Sfrenati/Sfrenate|Scattanti|Rombanti|Feroci|Audaci|Astuti/Astute|Saggi/Sagge|Agili|' +
+    'Sbadati/Sbadate|Distratti/Distratte|Svegli/Sveglie|Assonnati/Assonnate|Birichini/Birichine|Monelli/Monelle|' +
+    'Furiosi/Furiose|Reali|Imperiali|Rapidi/Rapide|Ruspanti|Glassati/Glassate|Ripieni/Ripiene|Gratinati/Gratinate|' +
+    'Speziati/Speziate|Zuccherati/Zuccherate|Rock|Disco|Elettrici/Elettriche|Gentili|Tenaci|Invisibili|Brillanti|' +
+    'Rumorosi/Rumorose|Pigri/Pigre|Coraggiosi/Coraggiose|Instancabili|Supersonici/Supersoniche|' +
+    'Fortunati/Fortunate|Leggendari/Leggendarie|Vincenti|Volenterosi/Volenterose|Spumeggianti|Saltellanti|' +
+    'Galattici/Galattiche|Rotanti'
+  ).split('|');
+  var MAX_NOME_CASUALE = 20; // per non tagliare il nome sul chip e su «Passa il telefono»
   var LIVELLI = ['facile', 'media', 'difficile'];
   var PUNTI_MISTA = { facile: 1, media: 2, difficile: 3 };
   var LIMITI = {
@@ -39,6 +65,10 @@
     return s && s.v === 1 && Array.isArray(s.teams) && s.teams.length >= MIN_SQUADRE && s.cfg && typeof s.screen === 'string';
   }
 
+  function paroleDi(t) { return String(t).toLowerCase().split(/\s+/).filter(Boolean); }
+  function compatta(t) { return String(t).toLowerCase().replace(/\s+/g, ''); }
+  function forma(aggettivo, femminile) { var f = aggettivo.split('/'); return femminile && f[1] ? f[1] : f[0]; }
+
   var P = Partita.prototype;
 
   P.iniziale = function () {
@@ -51,9 +81,26 @@
   P.stato = function () { return clona(this.s); };
 
   // ---------- squadre e impostazioni ----------
+  // Un nome nuovo, diverso da quelli presi: né il nome né l'aggettivo devono comparire già in un'altra
+  // squadra, anche scritta a mano. Il confronto ignora maiuscole e spazi.
   P.nomeCasuale = function (presi) {
-    var liberi = NOMI.filter(function (n) { return presi.indexOf(n) < 0; });
-    return liberi.length ? liberi[Math.floor(this.random() * liberi.length)] : 'Squadra ' + (presi.length + 1);
+    var usate = {}, interi = {};
+    presi.forEach(function (t) {
+      paroleDi(t).forEach(function (w) { usate[w] = true; });
+      interi[compatta(t)] = true;
+    });
+    var libera = function (t) { return paroleDi(t).every(function (w) { return !usate[w]; }); };
+    var nomi = NOMI.filter(function (n) { return libera(n.slice(n.indexOf(' ') + 1)); });
+    while (nomi.length) {
+      var n = nomi.splice(Math.floor(this.random() * nomi.length), 1)[0];
+      var f = /^le /i.test(n);
+      var adatti = AGGETTIVI.filter(function (a) {
+        var t = n + ' ' + forma(a, f);
+        return a.split('/').every(libera) && t.length <= MAX_NOME_CASUALE && !interi[compatta(t)];
+      });
+      if (adatti.length) return n + ' ' + forma(adatti[Math.floor(this.random() * adatti.length)], f);
+    }
+    return 'Squadra ' + (presi.length + 1);
   };
   P.nome = function (i) { var t = String(this.s.teams[i] || '').trim(); return t || 'Squadra ' + (i + 1); };
   P.rinomina = function (i, nome) { this.s.teams[i] = String(nome).slice(0, MAX_NOME); };
@@ -235,7 +282,7 @@
   };
   P.riprendiPartita = function () { var s = this.s; if (s.screen !== 'resume') return; s.screen = s.back || 'ready'; s.back = ''; };
 
-  var Logica = { Partita: Partita, NOMI: NOMI, LIVELLI: LIVELLI, LIMITI: LIMITI, MAX_SQUADRE: MAX_SQUADRE, MIN_SQUADRE: MIN_SQUADRE, MAX_NOME: MAX_NOME, SALTI_INFINITI: SALTI_INFINITI };
+  var Logica = { Partita: Partita, NOMI: NOMI, AGGETTIVI: AGGETTIVI, MAX_NOME_CASUALE: MAX_NOME_CASUALE, LIVELLI: LIVELLI, LIMITI: LIMITI, MAX_SQUADRE: MAX_SQUADRE, MIN_SQUADRE: MIN_SQUADRE, MAX_NOME: MAX_NOME, SALTI_INFINITI: SALTI_INFINITI };
   if (typeof module === 'object' && module.exports) module.exports = Logica;
   else root.Logica = Logica;
 })(this);

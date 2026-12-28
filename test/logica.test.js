@@ -1,7 +1,7 @@
 'use strict';
 const test = require('node:test');
 const assert = require('node:assert/strict');
-const { Partita, NOMI, MAX_NOME } = require('../js/logica.js');
+const { Partita, NOMI, AGGETTIVI, MAX_NOME, MAX_NOME_CASUALE } = require('../js/logica.js');
 
 const PAROLE = {
   facile: ['cane', 'gatto', 'mela', 'sedia'],
@@ -20,7 +20,7 @@ test('impostazioni iniziali', () => {
   assert.equal(p.s.screen, 'setup');
   assert.equal(p.s.teams.length, 2);
   assert.notEqual(p.s.teams[0], p.s.teams[1]);
-  assert.ok(NOMI.includes(p.s.teams[0]));
+  assert.ok(NOMI.some((n) => p.s.teams[0].startsWith(n + ' ')), 'nome + aggettivo');
   assert.deepEqual(p.s.cfg, { diff: 'media', time: 60, skips: 2, rounds: 11 });
 });
 
@@ -336,4 +336,69 @@ test('la pausa scarta la carta in corso: alla ripresa ne arriva una nuova', () =
   p.riprendi();
   assert.notEqual(p.s.cur.w, prima);
   assert.equal(p.s.skips, p.s.cfg.skips, 'la pausa non consuma salti');
+});
+
+// ---------- nomi casuali delle squadre ----------
+const forma = (a, f) => { const x = a.split('/'); return f && x[1] ? x[1] : x[0]; };
+const nucleo = (t) => t.split(' ')[1].toLowerCase(); // il nome senza articolo
+const aggettivoDi = (t) => t.split(' ').slice(2).join(' ').toLowerCase();
+
+test('nomi delle squadre: liste pulite, articoli giusti, combinazioni entro 20 caratteri', () => {
+  assert.equal(NOMI.length, 100);
+  assert.ok(AGGETTIVI.length >= 50 && AGGETTIVI.length <= 100);
+  const minuscoli = (l) => l.map((x) => x.toLowerCase());
+  assert.equal(new Set(minuscoli(NOMI)).size, NOMI.length, 'nomi doppi');
+  const forme = AGGETTIVI.flatMap((a) => [...new Set(a.split('/'))]);
+  assert.equal(new Set(minuscoli(forme)).size, forme.length, 'aggettivi doppi');
+  for (const n of NOMI) {
+    const [art, parola] = n.split(' ');
+    assert.ok(['I', 'Gli', 'Le'].includes(art), n);
+    if (art !== 'Le') assert.equal(art === 'Gli', /^([aeiou]|s[^aeiou]|z|gn|ps|x|y)/i.test(parola), 'articolo di ' + n);
+    const adatti = AGGETTIVI.filter((a) => (n + ' ' + forma(a, art === 'Le')).length <= MAX_NOME_CASUALE);
+    assert.ok(adatti.length >= 30, n + ' ha solo ' + adatti.length + ' aggettivi che ci stanno');
+  }
+});
+
+test('nomi delle squadre: l\'aggettivo concorda con il nome', () => {
+  const { p } = nuova();
+  for (let i = 0; i < 300; i++) {
+    p.nomeACaso(0);
+    const t = p.s.teams[0], f = t.startsWith('Le ');
+    const a = AGGETTIVI.find((x) => x.split('/').some((y) => t.endsWith(' ' + y)));
+    assert.ok(a, t);
+    assert.ok(t.endsWith(' ' + forma(a, f)), 'concordanza: ' + t);
+    assert.ok(t.length <= MAX_NOME_CASUALE, t);
+  }
+});
+
+test('nomi delle squadre: nome e aggettivo mai ripetuti tra le squadre', () => {
+  for (let k = 0; k < 200; k++) {
+    const { p } = nuova();
+    for (let i = 0; i < 4; i++) p.aggiungiSquadra();
+    p.nomeACaso(Math.floor(Math.random() * 6));
+    const nomi = p.s.teams.map(nucleo), agg = p.s.teams.map(aggettivoDi);
+    assert.equal(new Set(nomi).size, 6, p.s.teams.join(', '));
+    assert.equal(new Set(agg).size, 6, p.s.teams.join(', '));
+  }
+});
+
+test('nomi delle squadre: il confronto ignora maiuscole e spazi, anche nei nomi scritti a mano', () => {
+  const { p } = nuova();
+  p.rinomina(0, ' le  LUMACHE   pazze '); // entro i 22 caratteri, se no rinomina taglia
+  for (let i = 0; i < 300; i++) {
+    p.nomeACaso(1);
+    const t = p.s.teams[1].toLowerCase();
+    assert.ok(!t.includes('lumache'), t);
+    assert.ok(!/ pazz[ie]$/.test(t), t);
+  }
+});
+
+test('nomi delle squadre: «a caso» cambia sempre sia il nome sia l\'aggettivo', () => {
+  const { p } = nuova();
+  for (let i = 0; i < 100; i++) {
+    const prima = p.s.teams[0];
+    p.nomeACaso(0);
+    assert.notEqual(nucleo(p.s.teams[0]), nucleo(prima));
+    assert.notEqual(aggettivoDi(p.s.teams[0]), aggettivoDi(prima));
+  }
 });

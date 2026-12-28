@@ -47,6 +47,12 @@ e offline. Il README spiega cosa fa ogni file e ogni comando; qui ci sono le reg
 - Solo nomi comuni; niente nomi propri, marchi, volgarità. Ogni parola una volta sola (mai singolare e plurale).
 - Una parola segnalata da `controlla_nomi.py` ma giusta va in `strumenti/nomi_verificati.txt`.
 
+## Nomi delle squadre
+
+- Le liste `NOMI` e `AGGETTIVI` stanno in `js/logica.js`. Nomi al plurale con l'articolo (`I`, `Gli`, `Le`),
+  aggettivi scritti `maschile/femminile` (una forma sola se non cambia).
+- Ogni combinazione deve stare in 20 caratteri: `npm test` lo controlla, con articoli e doppioni.
+
 ## Git
 
 - Si lavora su un ramo con PR; `main` si tocca solo dopo l'approvazione.
