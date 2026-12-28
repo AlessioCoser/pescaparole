@@ -58,7 +58,7 @@ def singolari_possibili(w):
 
 # Coppie che sembrano singolare/plurale ma sono parole diverse.
 DISTINTE = set("""
-sale arte pace mare pane cane sole fine notte morte parte mente gente fonte ponte monte lime pesce vite tendine penne giardiniere portiere bocce
+sale arte pace mare pane cane sole fine notte morte parte mente gente fonte ponte monte lime pesce vite tendine penne giardiniere portiere bocce braccioli
 """.split())
 
 
@@ -89,10 +89,28 @@ def main():
         punteggio = (5 - conc) * 1.0 + (6.0 - min(z, 6.0)) * 0.9
         righe.append((punteggio, w, conc, round(z, 2)))
     righe.sort()
-    n = len(righe)
-    terzo = n // 3
-    fasce = {"facile": righe[:terzo], "media": righe[terzo: 2 * terzo], "difficile": righe[2 * terzo:]}
-    dati = {"versione": 1, "totale": n, "parole": {k: sorted(w for _, w, _, _ in v) for k, v in fasce.items()}}
+    # livelli decisi a mano (strumenti/livelli.txt): quelle parole stanno fuori dal calcolo
+    fissi = {}
+    for r in open(os.path.join(QUI, "livelli.txt"), encoding="utf-8"):
+        if ":" in r and not r.startswith("#"):
+            liv, ws = r.split(":", 1)
+            for w in ws.split(","):
+                if w.strip():
+                    fissi[normalizza(w)] = liv.strip()
+    manuali = [r for r in righe if r[1] in fissi]
+    righe = [r for r in righe if r[1] not in fissi]
+    # le altre si dividono in modo che i tre livelli, contando anche quelle fisse, restino uguali
+    n = len(righe) + len(manuali)
+    quota = {k: n // 3 - sum(1 for r in manuali if fissi[r[1]] == k) for k in ("facile", "media")}
+    a = quota["facile"]
+    b = a + quota["media"]
+    fasce = {"facile": righe[:a], "media": righe[a:b], "difficile": righe[b:]}
+    for r in manuali:
+        fasce[fissi[r[1]]].append(r)
+    mancanti = sorted(set(fissi) - {r[1] for r in manuali})
+    if mancanti:
+        print("ATTENZIONE: in livelli.txt ma non nella lista:", mancanti)
+    dati = {"versione": 1, "totale": sum(len(v) for v in fasce.values()), "parole": {k: sorted(w for _, w, _, _ in v) for k, v in fasce.items()}}
     with open(USCITA, "w", encoding="utf-8") as f:
         json.dump(dati, f, ensure_ascii=False, separators=(",", ":"))
     print(f"parole: {n}  (facili {len(fasce['facile'])}, medie {len(fasce['media'])}, difficili {len(fasce['difficile'])})")

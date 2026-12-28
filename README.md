@@ -4,7 +4,7 @@ Gioco a squadre da tavola, in italiano. Una persona pesca una parola e la fa ind
 
 - Da 2 a 6 squadre, nomi casuali o scelti.
 - Difficoltà Facile, Media, Difficile o Mista (1, 2 o 3 punti a parola).
-- Tempo per turno, salti e giri regolabili; in caso di pareggio si gioca un giro extra.
+- Tempo per turno, salti (anche infiniti) e giri regolabili; in caso di pareggio si gioca un giro extra.
 - Una pausa per turno, riepilogo correggibile, uscita con partita salvata.
 - Funziona offline e si installa come app (PWA). Lo schermo resta acceso durante la partita.
 
@@ -41,11 +41,17 @@ I test coprono la logica di gioco (`test/logica.test.js`).
 
 ## Le parole
 
-`parole.json` si costruisce dalle liste in `strumenti/parole/`, divise per argomento, ognuna con un grado di concretezza da 1 a 5. Lo script usa le frequenze d'uso di [wordfreq](https://pypi.org/project/wordfreq/): scarta le parole troppo rare, toglie il plurale quando c'è già il singolare (ogni parola compare una volta sola) e divide il resto in tre livelli uguali. Concreta e frequente è facile, astratta o rara è difficile. Le voci da togliere a mano stanno in `strumenti/escluse.txt`.
+`parole.json` si costruisce dalle liste in `strumenti/parole/`, divise per argomento, ognuna con un grado di concretezza da 1 a 5. Lo script usa le frequenze d'uso di [wordfreq](https://pypi.org/project/wordfreq/): scarta le parole troppo rare, toglie il plurale quando c'è già il singolare (ogni parola compare una volta sola) e divide il resto in tre livelli uguali. Concreta e frequente è facile, astratta o rara è difficile. Le voci da togliere a mano stanno in `strumenti/escluse.txt`. Il livello di una parola si può fissare a mano in `strumenti/livelli.txt`: vince sul calcolo.
 
 ```bash
 pip install wordfreq
 python3 strumenti/costruisci_parole.py
+```
+
+Un controllo in più segnala le parole che non risultano nomi, confrontandole con la lista dei nomi italiani di [franfranz/Word_Frequency_Lists_ITA](https://github.com/franfranz/Word_Frequency_Lists_ITA) (licenza MIT). La scarica la prima volta, circa 13 MB. Le parole già controllate a mano stanno in `strumenti/nomi_verificati.txt`.
+
+```bash
+python3 strumenti/controlla_nomi.py
 ```
 
 ## Pubblicare su GitHub Pages

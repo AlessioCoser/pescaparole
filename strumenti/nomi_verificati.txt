@@ -1,0 +1,18 @@
+# Parole controllate a mano: sono nomi, anche se la lista di franfranz non le conosce
+# (errori della lista, parole straniere, aggettivi usati come nomi: «il cattivo»).
+# Le legge strumenti/controlla_nomi.py.
+accetta, arrosto, balestra, basilico, bermuda, caramello, carbonara, cattivo, caverna, dinosauro, falò, go-kart
+gonfiabile, gru, impermeabile, lanterna, lecca-lecca, lima, muffin, nebulosa, nettare, orlo, orzo, parmigiana
+pasqua, picchio, raccolto, ragù, ripieno, rosa, salvia, sconosciuto, segale, senape, sposa, sveglia
+tiramisù, webcam, yo-yo, abat-jour, affogato, alce, ambra, anaconda, antilope, armonica, atletica, badante
+badile, barracuda, bucatini, bucato, cassata, check-in, cisterna, comò, dalmata, dirigibile, dondolo, emoji
+falcetto, felce, fifone, frappè, gassosa, girarrosto, girello, gnu, gorgonzola, granita, influencer, informatico
+lesso, lince, magnete, marinata, meringa, mimosa, mollica, oblò, orata, ovatta, ovile, passero
+pedalò, pensile, pialla, ping-pong, porcino, portamonete, rastrello, ribollita, risciò, rotatoria, rotonda, saliera
+salvietta, savoiardo, scolapasta, scopino, seghetto, selfie, sformato, sgombro, smeraldo, soffritto, soprammobile, soriano
+sparviero, spremuta, stuzzichino, supplì, tamburo, tarlo, tartare, tofu, transatlantico, trapunta, tritatutto, vellutata
+ventosa, ventriloquo, vol-au-vent, yoga, youtuber, zuccheriera, aculeo, apostrofo, attraversata, autostima, avvolgibile, birbante
+cha-cha-cha, chimica, chiodino, cinciallegra, cresima, cucito, decaffeinato, enigmistica, feta, fisica, gateau, giullare
+graffa, gulasch, idrogeno, idropulitrice, matcha, murale, negroni, onomastico, orzata, ozono, pettinata, quadrato
+riciclo, saltimbocca, scaldacollo, scopone, seitan, semolino, smartwatch, spartitraffico, squama, strutto, sudoku, tombolata
+zebù, zigzag
