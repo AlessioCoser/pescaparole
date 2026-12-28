@@ -1,12 +1,14 @@
 # Pescaparole
 
-Gioco a squadre da tavola, in italiano. Una persona pesca una parola e la fa indovinare alla propria squadra prima che scada il tempo. Si gioca su un solo telefono che passa di mano.
+Gioco a squadre da tavola, in italiano. Una persona pesca una parola e la fa indovinare alla propria squadra prima che scada il tempo. Si gioca su un solo telefono che passa di mano. Il gioco lo decidono le persone (descrivere, mimare, disegnare…): l'app pesca le parole, tiene il tempo e conta i punti.
 
+- «Come si gioca»: dal «?» nella prima schermata; si apre da sola alla prima apertura.
 - Da 2 a 6 squadre, nomi casuali o scelti. I nomi casuali combinano un nome (100, tra cibi, animali e oggetti da cucina) e un aggettivo che concorda (80): più di 6500 combinazioni, mai due squadre con lo stesso nome o lo stesso aggettivo.
 - Difficoltà Facile, Media, Difficile o Mista (1, 2 o 3 punti a parola).
 - Tempo per turno, salti (anche infiniti) e giri regolabili; in caso di pareggio si gioca un giro extra.
-- Una pausa per turno (infinite se lo sono anche i salti), riepilogo correggibile, uscita con partita salvata.
+- Una pausa per turno (infinite se lo sono anche i salti): la carta in corso si scarta. Riepilogo correggibile, uscita con partita salvata.
 - Funziona offline e si installa come app (PWA). Lo schermo resta acceso durante la partita.
+- Installata su un computer (Chrome o Edge), la finestra si apre a misura di telefono, 430×932, senza cornice. Sui telefoni non cambia niente.
 
 ## Struttura
 

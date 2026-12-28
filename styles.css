@@ -30,6 +30,9 @@ button:disabled { cursor: default; }
 @media (min-width: 600px) and (min-height: 700px) {
   .phone { max-height: 920px; align-self: center; border: 3px solid var(--border); border-radius: 32px; box-shadow: 8px 8px 0 var(--border); }
 }
+/* app installata su un computer (classe messa da app.js): la finestra è già il telefono, quindi niente cornice */
+.finestra .phone { max-height: none; align-self: stretch; border: 0; border-radius: 0; box-shadow: none; }
+
 .screen { position: absolute; inset: 0; display: flex; flex-direction: column; padding: calc(22px + env(safe-area-inset-top)) 20px calc(24px + env(safe-area-inset-bottom)); gap: 12px; background: var(--bg); color: var(--text); }
 .noscript { padding: 24px; font-size: 18px; }
 
@@ -49,6 +52,21 @@ button:disabled { cursor: default; }
   background: transparent; color: inherit; font-weight: 800; font-size: 15px; }
 .logo { display: flex; align-items: center; gap: 10px; flex-shrink: 0; }
 .logo .f { font-size: 32px; line-height: 1; }
+.toprow { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-shrink: 0; margin: -6px -10px -6px 0; }
+/* pagina «Come si gioca»: il testo scorre dentro il foglio, titolo e pulsante restano fermi */
+.sheet.guida { top: calc(14px + env(safe-area-inset-top)); gap: 8px; }
+.infotxt { flex: 1 1 auto; min-height: 0; overflow-y: auto; overscroll-behavior: contain; font-size: 16px; line-height: 1.4; padding-bottom: 18px;
+  -webkit-mask-image: linear-gradient(#000 calc(100% - 22px), transparent); mask-image: linear-gradient(#000 calc(100% - 22px), transparent); }
+.infotxt p, .infotxt ul, .infotxt ol { margin: 0 0 12px; }
+.infotxt ul, .infotxt ol { padding-left: 22px; }
+.infotxt li { margin-bottom: 4px; }
+.infotxt hr { margin: 18px 0 0; border: 0; border-top: 2px solid var(--text); opacity: .15; }
+.infotxt h3 { margin: 14px 0 6px; font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--muted); }
+.infotxt svg { vertical-align: -2px; }
+.infotxt .firma { margin-top: 18px; font-size: 14px; font-weight: 700; color: var(--muted); }
+.infotxt a { color: var(--text); }
+/* sottolineato a pennarello, diverso dal link */
+.infotxt u { text-decoration: underline 4px var(--sec); text-underline-offset: 1px; text-decoration-skip-ink: none; font-weight: 700; }
 .seg { display: flex; gap: 4px; padding: 4px; background: var(--surface); border: 3px solid var(--border); border-radius: 999px; box-shadow: 3px 3px 0 var(--border); }
 .seg button { flex: 1; min-height: 44px; border: none; border-radius: 999px; background: transparent; color: var(--text); font-weight: 800; font-size: 15px; padding: 0 2px; }
 .seg button[aria-checked="true"] { background: var(--primary); color: var(--onp); }

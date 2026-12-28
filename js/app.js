@@ -13,7 +13,7 @@
   if (typeof pref.sound !== 'boolean') pref.sound = true;
 
   // stato solo grafico (animazioni, pannelli): non si salva
-  var ui = { sheet: false, exit: false, editing: false, added: -1, k: 0, prev: null, hk: '', busy: false, popN: 0, lastPts: 1, pzAnim: '', lastSec: null, timer: 0, busyT: 0 };
+  var ui = { sheet: false, info: false, exit: false, editing: false, added: -1, k: 0, prev: null, hk: '', busy: false, popN: 0, lastPts: 1, pzAnim: '', lastSec: null, timer: 0, busyT: 0 };
 
   // ---------- salvataggio ----------
   function leggi(k) { try { return JSON.parse(localStorage.getItem(k)); } catch (e) { return null; } }
@@ -47,7 +47,8 @@
     phone: '<rect x="7" y="3" width="10" height="18" rx="2.5"></rect><path d="M11 17.5h2"></path>',
     trophy: '<path d="M8 4h8v5a4 4 0 0 1-8 0V4z"></path><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4"></path><path d="M12 13v4M8.5 20h7M10 17h4"></path>',
     exit: '<path d="M14 4h4a2 2 0 0 1 2 2v12a2 2 0 0 1-2 2h-4"></path><path d="M10 8l-4 4 4 4M6 12h9"></path>',
-    pause: '<path d="M9 5v14M15 5v14"></path>'
+    pause: '<path d="M9 5v14M15 5v14"></path>',
+    help: '<circle cx="12" cy="12" r="9.2"></circle><path d="M9.4 9.4a2.7 2.7 0 1 1 3.9 2.4c-.8.4-1.3 1-1.3 1.9v.4"></path><circle cx="12" cy="17.2" r=".5" fill="currentColor"></circle>'
   };
   var PLAY = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>';
   var MOTIVO = { skip: ['Saltata', I.skip], time: ['Tempo scaduto', I.time], pause: ['Scartata in pausa', I.pause], manual: ['Non valida', I.x] };
@@ -151,6 +152,8 @@
     diff: function (v) { p.imposta('diff', v); },
     openSheet: function () { ui.sheet = true; },
     closeSheet: function () { ui.sheet = false; },
+    openInfo: function () { ui.info = true; },
+    closeInfo: function () { ui.info = false; pref.infoVista = true; },
     stepDown: function (k) { p.passo(k, -1); },
     stepUp: function (k) { p.passo(k, 1); },
     theme: function (v) { pref.theme = v; },
@@ -215,7 +218,7 @@
     if (el.matches && el.matches('[data-rename]')) { p.rinomina(Number(el.getAttribute('data-rename')), el.value); salva(); render(); }
   });
   app.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') { if (ui.exit) { ui.exit = false; render(); } else if (ui.sheet) { ui.sheet = false; render(); } }
+    if (e.key === 'Escape') { if (ui.exit) { ui.exit = false; render(); } else if (ui.sheet) { ui.sheet = false; render(); } else if (ui.info) { azioni.closeInfo(); dopo(); } }
     if (e.key === 'Enter' && e.target.matches && e.target.matches('[data-rename]')) e.target.blur();
   });
   function dopo() { salva(); avviaTimer(); render(); schermoAcceso(); }
@@ -257,7 +260,8 @@
     }).join('');
     var salti = p.saltiInfiniti() ? 'salti infiniti' : (c.skips === 0 ? 'nessun salto' : plurale(c.skips, 'salto', 'salti'));
     var riassunto = minuti(c.time) + ' min · ' + salti + ' · ' + plurale(c.rounds, 'giro', 'giri') + ' · tema ' + { auto: 'auto', light: 'chiaro', dark: 'scuro' }[pref.theme];
-    return '<div class="screen pg" data-k="scr-setup">' + logo() +
+    return '<div class="screen pg" data-k="scr-setup"><div class="toprow">' + logo() +
+      '<button class="ico" data-a="openInfo" aria-label="Come si gioca">' + svg(I.help, 26, 2.2) + '</button></div>' +
       '<div style="flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px">' +
       '<div class="teams-head"><div class="label">Squadre</div>' +
       (n < 6 ? '<button class="addbtn" data-a="addTeam">' + svg(I.plus, 18, 2.6) + 'Aggiungi</button>' : '<div class="small">massimo 6</div>') + '</div>' +
@@ -294,6 +298,35 @@
       '<div class="row"><div class="txt"><div class="t">Suoni</div><div class="h">parole, pausa, ultimi secondi e fine</div></div>' +
       '<button class="switch" role="switch" aria-checked="' + pref.sound + '" aria-label="Suoni" data-a="sound"><span></span></button></div>' +
       '<div style="margin-top: 10px">' + big('Fatto', 'closeSheet', { h: 56, fs: 20 }) + '</div></div>';
+  }
+
+  // La pagina che spiega l'app: si apre dal «?» della prima schermata, e da sola alla prima apertura.
+  function infoSheet() {
+    var titolo = function (t) { return '<hr><h3>' + t + '</h3>'; };
+    return '<button class="veil fadein" data-k="veil-info" data-a="closeInfo" aria-label="Chiudi"></button>' +
+      '<div class="sheet sheetin guida" data-k="sheet-info" role="dialog" aria-modal="true" aria-label="Come si gioca"><div class="grab"></div>' +
+      '<div class="f" style="font-size: 26px; line-height: 1.1">Come si gioca</div>' +
+      '<div class="infotxt">' +
+      '<p>Pescaparole serve a giocare con le parole in compagnia. Tiene il conto di squadre, tempo e punti, e a ogni turno pesca una o più parole da far indovinare. Come giocare lo decidete voi.</p>' +
+      titolo('Qualche idea') + '<ul>' +
+      '<li><u>Descriverla</u> senza mai dirla.</li>' +
+      '<li><u>Mimarla</u>, senza parlare.</li>' +
+      '<li><u>Disegnarla</u> su un foglio o su una lavagna.</li>' +
+      '<li>Oppure inventarvi un gioco vostro.</li></ul>' +
+      '<p>Prima di cominciare, mettetevi d\u2019accordo sulle regole: cosa è vietato, cosa è permesso?</p>' +
+      titolo('Come funziona l\u2019app') + '<ol>' +
+      '<li>Scegliete le squadre (da 2 a 6) e la difficoltà.</li>' +
+      '<li>A ogni turno una persona prende il telefono e pesca una parola.</li>' +
+      '<li>Se la squadra indovina, tocca ' + svg(I.check, 16, 3) + ' e passa alla prossima. Se è troppo difficile, può saltarla.</li>' +
+      '<li>Finito il tempo, il telefono passa alla squadra dopo.</li>' +
+      '<li>Vince chi ha più punti alla fine dei giri. Se c\u2019è un pareggio si gioca un giro in più.</li></ol>' +
+      titolo('Da sapere') + '<ul>' +
+      '<li>Con la difficoltà Mista una parola vale da 1 a 3 punti, secondo quanto è difficile.</li>' +
+      '<li>La pausa ferma il tempo e scarta la parola, perché è già stata vista.</li>' +
+      '<li>Se c\u2019è da discutere su una parola, a fine turno potete cambiarla con «Correggi».</li>' +
+      '<li>Funziona anche senza internet e non raccoglie nessun dato.</li></ul>' +
+      '<p class="firma">Fatto da Alessio Coser · <a href="https://github.com/AlessioCoser/pescaparole" target="_blank" rel="noopener">codice su GitHub</a></p>' +
+      '</div>' + big('Ho capito', 'closeInfo', { h: 56, fs: 20 }) + '</div>';
   }
 
   function exitSheet() {
@@ -454,7 +487,7 @@
   function tema() {
     var scuro = pref.theme === 'dark' || (pref.theme === 'auto' && !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
     var root = document.documentElement;
-    root.className = scuro ? 'dark' : 'light';
+    root.className = (scuro ? 'dark' : 'light') + (suComputer ? ' finestra' : '');
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', scuro ? '#1E1C45' : '#FFF1D6');
   }
@@ -471,6 +504,7 @@
       default: html = setup();
     }
     if (s.screen === 'setup' && ui.sheet) html += sheet();
+    if (s.screen === 'setup' && ui.info) html += infoSheet();
     if (ui.exit && p.uscitaPossibile()) html += exitSheet();
     var phone = app.firstElementChild;
     if (!phone || !phone.classList.contains('phone')) { app.innerHTML = '<main class="phone" aria-live="off"></main>'; phone = app.firstElementChild; }
@@ -482,8 +516,23 @@
     p = new Logica.Partita(parole, { stato: leggi(CHIAVI.partita), usate: leggi(CHIAVI.usate) });
     if (p.s.screen === 'turn' && p.s.paused) ui.pzAnim = 'p';
     if (p.s.screen === 'turn' && !p.s.paused && p.aggiorna() === 'fine') salva();
+    if (!pref.infoVista && p.s.screen === 'setup') ui.info = true; // la prima volta la spiegazione si apre da sola
     avviaTimer(); render(); schermoAcceso();
   }
+
+  // App installata su un computer (con mouse o trackpad: mai su telefoni e tablet). A ogni apertura la finestra
+  // prende la misura di un telefono (430×932), senza uscire dallo schermo; poi si può ridimensionare.
+  // Chrome ed Edge lo permettono, gli altri lo ignorano. La classe «finestra» toglie la cornice del telefono.
+  var TELEFONO = { w: 430, h: 932 };
+  var suComputer = !!window.matchMedia && matchMedia('(pointer: fine)').matches &&
+    ['standalone', 'window-controls-overlay', 'minimal-ui'].some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; });
+  function finestraTelefono() {
+    if (!suComputer || typeof window.resizeTo !== 'function') return;
+    var dx = Math.max(0, window.outerWidth - window.innerWidth), dy = Math.max(0, window.outerHeight - window.innerHeight);
+    var h = Math.min(TELEFONO.h + dy, screen.availHeight || Infinity), w = Math.min(TELEFONO.w + dx, screen.availWidth || Infinity);
+    try { window.resizeTo(w, h); } catch (e) { /* il browser non lo permette: resta com'è */ }
+  }
+  finestraTelefono();
 
   fetch('parole.json').then(function (r) {
     if (!r.ok) throw new Error(r.status);

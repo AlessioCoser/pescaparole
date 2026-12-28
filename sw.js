@@ -1,6 +1,6 @@
 /* Pescaparole – service worker: tutto in cache per giocare offline.
    Quando cambia un file, alza VERSIONE perché i telefoni scarichino la nuova copia. */
-var VERSIONE = 'pescaparole-v10';
+var VERSIONE = 'pescaparole-v15';
 var FILE = [
   './', 'index.html', 'styles.css', 'parole.json', 'manifest.webmanifest',
   'js/logica.js', 'js/morph.js', 'js/app.js',

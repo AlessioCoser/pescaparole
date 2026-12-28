@@ -188,7 +188,7 @@ test('con i salti infiniti anche le pause sono infinite', async ({ page }) => {
 });
 
 // riepilogo con n squadre e un certo numero di parole, caricato direttamente dallo stato salvato
-async function riepilogo(page, n, parole, altezza) {
+async function riepilogo(page, n, parole, altezza, opz = {}) {
   await page.setViewportSize({ width: 390, height: altezza });
   const nomi = ['Le Lumache Turbo', 'Le Frittelle', 'I Carciofi', 'Le Olive Nere', 'I Peperoncini', 'Gli Gnocchi'].slice(0, n);
   const stato = {
@@ -197,7 +197,7 @@ async function riepilogo(page, n, parole, altezza) {
     words: Array.from({ length: parole }, (_, i) => ({ w: 'parola ' + i, ok: true, why: '', pts: 1 })),
     cur: null, end: 0, left: 0, paused: false, pzUsed: false, skips: 2, early: false,
   };
-  await apriApp(page, { prima: (pg) => pg.addInitScript((st) => localStorage.setItem('pescaparole.partita', JSON.stringify(st)), stato) });
+  await apriApp(page, { ...opz, prima: (pg) => pg.addInitScript((st) => localStorage.setItem('pescaparole.partita', JSON.stringify(st)), stato) });
   return page.evaluate(() => {
     const rank = document.querySelector('.rankfit .rank');
     return {
@@ -235,4 +235,79 @@ test('squadre: ogni squadra ha una forma diversa, sempre la stessa in tutte le s
   // e la squadra che gioca dopo la ritrova accanto al nome in «Passa il telefono»
   const dopo = await page.$eval('.next .nx', (e) => [e.textContent, e.querySelector('svg g').innerHTML]);
   expect(dopo[1]).toBe(forme.find((f) => f[0] === dopo[0])[1]);
+});
+
+// app installata: Chromium non emula la modalità «standalone», quindi la si finge in matchMedia
+async function comeInstallata(page, puntatore = 'fine') {
+  await page.addInitScript((puntatore) => {
+    const vero = window.matchMedia.bind(window);
+    window.matchMedia = (q) => {
+      if (q.includes('display-mode')) return { matches: q.includes('standalone'), media: q, addEventListener() {}, removeEventListener() {} };
+      if (q.includes('pointer')) return { matches: q.includes(puntatore), media: q, addEventListener() {}, removeEventListener() {} };
+      return vero(q);
+    };
+  }, puntatore);
+}
+
+test('app installata su desktop: la finestra si porta a 430×932 e il telefono non ha cornice', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.addInitScript(() => {
+    window.__misure = [];
+    window.resizeTo = (w, h) => window.__misure.push([w, h]);
+    Object.defineProperty(screen, 'availHeight', { get: () => 2000 });
+    Object.defineProperty(screen, 'availWidth', { get: () => 3000 });
+  });
+  await comeInstallata(page);
+  await apriApp(page);
+  const [[w, h]] = await page.evaluate(() => window.__misure);
+  const bordi = await page.evaluate(() => [outerWidth - innerWidth, outerHeight - innerHeight].map((x) => Math.max(0, x)));
+  expect([w, h]).toEqual([430 + bordi[0], 932 + bordi[1]]);
+  const stile = await page.$eval('.phone', (e) => { const c = getComputedStyle(e); return [c.borderTopWidth, c.boxShadow]; });
+  expect(stile).toEqual(['0px', 'none']);
+});
+
+test('app installata su uno schermo basso: la finestra non esce dallo schermo', async ({ page }) => {
+  await page.addInitScript(() => {
+    window.__misure = [];
+    window.resizeTo = (w, h) => window.__misure.push([w, h]);
+    Object.defineProperty(screen, 'availHeight', { get: () => 740 });
+  });
+  await comeInstallata(page);
+  await apriApp(page);
+  expect((await page.evaluate(() => window.__misure))[0][1]).toBe(740);
+});
+
+test('nel browser normale la finestra non si ridimensiona e il telefono ha la cornice', async ({ page }) => {
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.addInitScript(() => { window.__misure = []; window.resizeTo = (w, h) => window.__misure.push([w, h]); });
+  await apriApp(page);
+  expect(await page.evaluate(() => window.__misure)).toEqual([]);
+  expect(await page.$eval('.phone', (e) => getComputedStyle(e).borderTopWidth)).toBe('3px');
+});
+
+test('app installata su un telefono: niente ridimensionamento, tutto come prima', async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() => { window.__misure = []; window.resizeTo = (w, h) => window.__misure.push([w, h]); });
+  await comeInstallata(page, 'coarse');
+  await apriApp(page);
+  expect(await page.evaluate(() => window.__misure)).toEqual([]);
+  expect(await page.evaluate(() => document.documentElement.classList.contains('finestra'))).toBe(false);
+});
+
+test('come si gioca: si apre da sola solo la prima volta, poi dal «?»', async ({ page }) => {
+  await apriApp(page, { info: true });
+  const foglio = page.locator('[data-k=sheet-info]');
+  await expect(foglio).toBeVisible();
+  await expect(foglio.locator('a[href="https://github.com/AlessioCoser/pescaparole"]')).toHaveCount(1);
+  await page.locator('[data-k=sheet-info] [data-a=closeInfo]').click();
+  await expect(foglio).toHaveCount(0);
+  // alla prossima apertura non si riapre
+  await page.reload();
+  await page.waitForSelector('#app .screen');
+  await expect(foglio).toHaveCount(0);
+  // il «?» la riapre ed Esc la chiude
+  await page.locator('[data-a=openInfo]').click();
+  await expect(foglio).toBeVisible();
+  await page.keyboard.press('Escape');
+  await expect(foglio).toHaveCount(0);
 });

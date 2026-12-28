@@ -5,7 +5,12 @@ const VELOCITA_ANIMAZIONI = 20;
 // Apre l'app con il tempo sotto controllo:
 // - timer e orologio JavaScript sono finti e fermi: avanzano solo con page.clock.runFor() o fastForward();
 // - le animazioni CSS vanno 20 volte più veloci (comando dei DevTools di Chrome): restano vere, durano meno.
-async function apriApp(page, { prima } = {}) {
+// La spiegazione che si apre da sola alla prima apertura è segnata come già vista, se no copre tutto: info: true la lascia aprire.
+async function apriApp(page, { prima, info = false } = {}) {
+  if (!info) await page.addInitScript(() => {
+    const p = JSON.parse(localStorage.getItem('pescaparole.preferenze') || '{}');
+    if (!('infoVista' in p)) localStorage.setItem('pescaparole.preferenze', JSON.stringify({ ...p, infoVista: true }));
+  });
   await page.clock.install({ time: INIZIO });
   await page.clock.pauseAt(new Date(INIZIO.getTime() + 1000)); // senza questo il tempo finto scorre anche alla velocità reale
   if (prima) await prima(page);
