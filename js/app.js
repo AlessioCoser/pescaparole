@@ -302,30 +302,30 @@
 
   // La pagina che spiega l'app: si apre dal «?» della prima schermata, e da sola alla prima apertura.
   function infoSheet() {
-    var idea = function (t, d) { return '<li><b>' + t + '</b> ' + d + '</li>'; };
+    var titolo = function (t) { return '<hr><h3>' + t + '</h3>'; };
     return '<button class="veil fadein" data-k="veil-info" data-a="closeInfo" aria-label="Chiudi"></button>' +
       '<div class="sheet sheetin guida" data-k="sheet-info" role="dialog" aria-modal="true" aria-label="Come si gioca"><div class="grab"></div>' +
       '<div class="f" style="font-size: 26px; line-height: 1.1">Come si gioca</div>' +
       '<div class="infotxt">' +
-      '<p>Pescaparole è il supporto per giocare con le parole tutti insieme. Pesca le parole, tiene il tempo, conta i punti e dice a chi tocca. Il resto succede intorno al tavolo.</p>' +
-      '<h3>Qualche idea</h3><ul>' +
-      idea('A parole:', 'descrivila senza dirla.') +
-      idea('Con le mani:', 'mimala, senza parlare.') +
-      idea('Con la matita:', 'disegnala su un foglio o su una lavagna.') +
-      idea('Con una parola sola:', 'un indizio solo, e la squadra ha un tentativo.') +
-      idea('Inventate il vostro:', 'canticchiarla, modellarla con la plastilina, quello che volete.') + '</ul>' +
-      '<p>Prima di cominciare, mettetevi d\u2019accordo sulle regole: cosa è vietato, e se vale una parola detta per sbaglio. Si possono anche cambiare a ogni giro.</p>' +
-      '<h3>Come funziona l\u2019app</h3><ol>' +
-      '<li>Fate da 2 a 6 squadre e scegliete la difficoltà.</li>' +
-      '<li>A turno, una persona prende il telefono e pesca una parola.</li>' +
-      '<li>Indovinata? Tocca ' + svg(I.check, 16, 3) + ' e ne arriva un\u2019altra. Troppo difficile? Saltala.</li>' +
-      '<li>Quando scade il tempo, il telefono passa alla squadra dopo.</li>' +
-      '<li>Alla fine dei giri vince chi ha più punti. In caso di pareggio si gioca un giro extra.</li></ol>' +
-      '<h3>Da sapere</h3><ul>' +
-      '<li>In Mista le parole valgono 1, 2 o 3 punti secondo la difficoltà.</li>' +
-      '<li>La pausa ferma il tempo e scarta la parola, perché ormai è già stata vista.</li>' +
-      '<li>Se nasce una discussione, a fine turno potete correggere le parole con «Correggi».</li></ul>' +
-      '<p>Funziona anche senza connessione e non raccoglie nessun dato: tutto resta sul telefono.</p>' +
+      '<p>Pescaparole serve a giocare con le parole in compagnia. A ogni turno vi dà una parola da far indovinare e intanto tiene il tempo e i punti delle squadre. Come farla indovinare lo decidete voi.</p>' +
+      titolo('Qualche idea') + '<ul>' +
+      '<li>Descriverla senza mai dirla.</li>' +
+      '<li>Mimarla, senza parlare.</li>' +
+      '<li>Disegnarla su un foglio o su una lavagna.</li>' +
+      '<li>Dare un solo indizio, con un solo tentativo.</li>' +
+      '<li>Oppure inventarvi un gioco vostro.</li></ul>' +
+      '<p>Prima di cominciare, mettetevi d\u2019accordo sulle regole: cosa è vietato, cosa è permesso?</p>' +
+      titolo('Come funziona l\u2019app') + '<ol>' +
+      '<li>Scegliete le squadre (da 2 a 6) e la difficoltà.</li>' +
+      '<li>A ogni turno una persona prende il telefono e pesca una parola.</li>' +
+      '<li>Se la squadra indovina, tocca ' + svg(I.check, 16, 3) + ' e passa alla prossima. Se è troppo difficile, può saltarla.</li>' +
+      '<li>Finito il tempo, il telefono passa alla squadra dopo.</li>' +
+      '<li>Vince chi ha più punti alla fine dei giri. Se c\u2019è un pareggio si gioca un giro in più.</li></ol>' +
+      titolo('Da sapere') + '<ul>' +
+      '<li>Con la difficoltà Mista una parola vale da 1 a 3 punti, secondo quanto è difficile.</li>' +
+      '<li>La pausa ferma il tempo e scarta la parola, perché è già stata vista.</li>' +
+      '<li>Se c\u2019è da discutere su una parola, a fine turno potete cambiarla con «Correggi».</li>' +
+      '<li>Funziona anche senza internet e non raccoglie nessun dato.</li></ul>' +
       '<p class="firma">Fatto da Alessio Coser · <a href="https://github.com/AlessioCoser/pescaparole" target="_blank" rel="noopener">codice su GitHub</a></p>' +
       '</div>' + big('Ho capito', 'closeInfo', { h: 56, fs: 20 }) + '</div>';
   }
