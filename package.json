@@ -1,0 +1,8 @@
+{
+  "name": "pescaparole",
+  "private": true,
+  "description": "Gioco a squadre da tavola: pesca una parola e falla indovinare.",
+  "scripts": {
+    "test": "node --test"
+  }
+}

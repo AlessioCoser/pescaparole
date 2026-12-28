@@ -1,0 +1,55 @@
+# Pescaparole
+
+Gioco a squadre da tavola, in italiano. Una persona pesca una parola e la fa indovinare alla propria squadra prima che scada il tempo. Si gioca su un solo telefono che passa di mano.
+
+- Da 2 a 6 squadre, nomi casuali o scelti.
+- Difficoltà Facile, Media, Difficile o Mista (1, 2 o 3 punti a parola).
+- Tempo per turno, salti e giri regolabili; in caso di pareggio si gioca un giro extra.
+- Una pausa per turno, riepilogo correggibile, uscita con partita salvata.
+- Funziona offline e si installa come app (PWA). Lo schermo resta acceso durante la partita.
+
+## Struttura
+
+| File | Cosa contiene |
+| --- | --- |
+| `index.html`, `styles.css` | La pagina e lo stile |
+| `js/logica.js` | Le regole del gioco, senza interfaccia: testabili in Node |
+| `js/app.js` | Schermate, animazioni, suoni, salvataggio |
+| `js/morph.js` | Aggiorna la pagina toccando solo ciò che cambia |
+| `parole.json` | Oltre 5000 parole, divise in tre livelli |
+| `sw.js`, `manifest.webmanifest`, `icone/` | App installabile e gioco offline |
+| `font/` | Fredoka e Nunito (licenza SIL OFL, testi in `font/`) |
+| `strumenti/` | Liste di partenza e script che costruisce `parole.json` |
+
+Niente dipendenze né passaggi di build: i file si servono così come sono.
+
+## Provarla sul computer
+
+```bash
+python3 -m http.server 8000
+```
+
+Poi apri http://localhost:8000. Serve un server: aprendo `index.html` direttamente le parole non si caricano.
+
+## Test
+
+```bash
+npm test
+```
+
+I test coprono la logica di gioco (`test/logica.test.js`).
+
+## Le parole
+
+`parole.json` si costruisce dalle liste in `strumenti/parole/`, divise per argomento, ognuna con un grado di concretezza da 1 a 5. Lo script usa le frequenze d'uso di [wordfreq](https://pypi.org/project/wordfreq/): scarta le parole troppo rare, toglie il plurale quando c'è già il singolare (ogni parola compare una volta sola) e divide il resto in tre livelli uguali. Concreta e frequente è facile, astratta o rara è difficile. Le voci da togliere a mano stanno in `strumenti/escluse.txt`.
+
+```bash
+pip install wordfreq
+python3 strumenti/costruisci_parole.py
+```
+
+## Pubblicare su GitHub Pages
+
+Nelle impostazioni del repository: **Settings → Pages → Build and deployment**, sorgente «Deploy from a branch», ramo `main`, cartella `/ (root)`. Tutti i percorsi sono relativi, quindi funziona anche sotto `https://<utente>.github.io/pescaparole/`.
+
+Dopo ogni modifica ai file dell'app, alza `VERSIONE` in `sw.js`: così i telefoni che l'hanno installata scaricano la nuova copia.
