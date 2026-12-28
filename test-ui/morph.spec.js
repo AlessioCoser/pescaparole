@@ -242,10 +242,8 @@ test('svg: si aggiorna senza perdere il namespace', async ({ page }) => {
   expect(r).toEqual(Array(3).fill('http://www.w3.org/2000/svg'));
 });
 
-// Difetto noto: con due fratelli con la stessa data-k uno sparisce. L'app oggi non ne produce mai
-// (partite.spec.js lo controlla a ogni disegno). Quando morph.js sarà corretto, togliere test.fail.
+// L'app non deve produrre chiavi doppie (partite.spec.js lo controlla), ma se succede morph non perde elementi.
 test('chiavi doppie tra fratelli: il risultato resta giusto', async ({ page }) => {
-  test.fail();
   const r = await page.evaluate(() => {
     const c = document.getElementById('c');
     c.innerHTML = '<p data-k="a">1</p><p data-k="b">2</p>';

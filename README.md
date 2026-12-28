@@ -20,8 +20,20 @@ Gioco a squadre da tavola, in italiano. Una persona pesca una parola e la fa ind
 | `sw.js`, `manifest.webmanifest`, `icone/` | App installabile e gioco offline |
 | `font/` | Fredoka e Nunito (licenza SIL OFL, testi in `font/`) |
 | `strumenti/` | Liste di partenza e script che costruisce `parole.json` |
+| `test/` | Test della logica (Node) |
+| `test-ui/` | Prove dell'interfaccia in un browser vero (Playwright) |
 
-Niente dipendenze né passaggi di build: i file si servono così come sono.
+L'app non ha dipendenze né passaggi di build: i file si servono così come sono. `npm install` serve solo per le prove dell'interfaccia.
+
+## Quando usare cosa
+
+| Hai cambiato | Lancia |
+| --- | --- |
+| `js/logica.js` | `npm test` |
+| `js/app.js`, `js/morph.js`, `styles.css`, `index.html` | `npm test` e `npm run test:ui` |
+| Prima di unire in `main` o di un rilascio | anche `npm run test:ui:lungo` |
+| Le liste in `strumenti/` | `python3 strumenti/costruisci_parole.py`, poi `python3 strumenti/controlla_nomi.py` |
+| Qualsiasi file dell'app | alza `VERSIONE` in `sw.js`, se no i telefoni tengono la copia vecchia |
 
 ## Provarla sul computer
 

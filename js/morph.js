@@ -44,7 +44,8 @@
       var k = chiave(nn), trovato = null;
       if (k) {
         trovato = perChiave[k] || null;
-        if (trovato && !stessoTipo(trovato, nn)) trovato = null;
+        // un nodo già usato non si riusa: con due chiavi uguali tra fratelli il secondo sarebbe rubato al primo
+        if (trovato && (!stessoTipo(trovato, nn) || usati.indexOf(trovato) >= 0)) trovato = null;
       } else {
         while (j < vecchi.length && (chiave(vecchi[j]) || usati.indexOf(vecchi[j]) >= 0)) j++;
         if (j < vecchi.length && stessoTipo(vecchi[j], nn)) trovato = vecchi[j++];
