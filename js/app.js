@@ -307,7 +307,7 @@
       '<div class="sheet sheetin guida" data-k="sheet-info" role="dialog" aria-modal="true" aria-label="Come si gioca"><div class="grab"></div>' +
       '<div class="f" style="font-size: 26px; line-height: 1.1">Come si gioca</div>' +
       '<div class="infotxt">' +
-      '<p>Pescaparole serve a giocare con le parole in compagnia. A ogni turno vi dà una parola da far indovinare e intanto tiene il tempo e i punti delle squadre. Come farla indovinare lo decidete voi.</p>' +
+      '<p>Pescaparole serve a giocare con le parole in compagnia. Tiene il conto di squadre, tempo e punti, e a ogni turno pesca una o più parole da far indovinare. Come giocare lo decidete voi.</p>' +
       titolo('Qualche idea') + '<ul>' +
       '<li><u>Descriverla</u> senza mai dirla.</li>' +
       '<li><u>Mimarla</u>, senza parlare.</li>' +
