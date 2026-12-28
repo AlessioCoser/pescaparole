@@ -232,6 +232,38 @@ test('una classe cambiata fa ripartire l\'animazione, una uguale no', async ({ p
   expect(r).toEqual({ dopoTesto: true, dopoClasse: true });
 });
 
+test('se un elemento sparisce, quelli che restano non si spostano e le loro animazioni non ripartono', async ({ page }) => {
+  // la stessa forma della schermata di gioco quando si salta dopo un indovinato:
+  // amo dietro, carta nuova, carta di prima (che esce), lenza, amo davanti
+  const r = await page.evaluate(async () => {
+    const st = document.createElement('style');
+    st.textContent = '@keyframes oscilla { from { transform: rotate(0) } to { transform: rotate(20deg) } } .hk-a { animation: oscilla 10s linear }';
+    document.head.appendChild(st);
+    const c = document.getElementById('c');
+    const scena = (nuova, vecchia) => '<div class="hook back hk-a">d</div>' +
+      '<div data-k="card' + nuova + '">carta ' + nuova + '</div>' + (vecchia !== null ? '<div data-k="card' + vecchia + '" class="prev">carta ' + vecchia + '</div>' : '') +
+      '<div class="line hk-a">l</div><div class="hook front hk-a">a</div>';
+    morph(c, scena(2, 1));
+    const restano = [...c.querySelectorAll('.hook, .line')];
+    const animazioni = restano.map((el) => el.getAnimations()[0]);
+    const spostati = [];
+    const osserva = new MutationObserver((ms) => ms.forEach((m) => m.removedNodes.forEach((n) => spostati.push(n))));
+    osserva.observe(c, { childList: true });
+    morph(c, scena(3, 2)); // si salta: arriva la carta 3, la 2 esce, la 1 sparisce
+    await Promise.resolve();
+    osserva.disconnect();
+    return {
+      html: c.innerHTML,
+      tolti: spostati.map((n) => n.textContent),
+      stessiNodi: restano.every((el) => el.isConnected),
+      stesseAnimazioni: restano.every((el, i) => el.getAnimations()[0] === animazioni[i]),
+    };
+  });
+  expect(r.tolti).toEqual(['carta 1']); // nessun altro nodo è stato staccato e rimesso
+  expect(r.stessiNodi).toBe(true);
+  expect(r.stesseAnimazioni).toBe(true);
+});
+
 test('svg: si aggiorna senza perdere il namespace', async ({ page }) => {
   const r = await page.evaluate(() => {
     const c = document.getElementById('c');

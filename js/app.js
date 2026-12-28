@@ -24,6 +24,12 @@
   function esc(t) { return String(t).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); }
   function rm() { return !!(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches); }
   function plurale(v, uno, tanti) { return v + ' ' + (v === 1 ? uno : tanti); }
+  function minuti(sec) { return Math.floor(sec / 60) + ':' + (sec % 60 < 10 ? '0' : '') + (sec % 60); } // 90 → «1:30»
+  function tempoParlato(sec) { // 90 → «1 minuto e mezzo»
+    var m = Math.floor(sec / 60), mezzo = sec % 60 === 30;
+    if (!m) return sec + ' secondi';
+    return plurale(m, 'minuto', 'minuti') + (mezzo ? ' e mezzo' : '');
+  }
   function svg(d, size, sw, extra) {
     return '<svg width="' + size + '" height="' + size + '" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="' + sw +
       '" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"' + (extra || '') + '>' + d + '</svg>';
@@ -55,8 +61,16 @@
   var ac = null;
   function audio() {
     try {
-      if (!ac) { var C = window.AudioContext || window.webkitAudioContext; if (C) ac = new C(); }
-      if (ac && ac.state === 'suspended') ac.resume();
+      if (!ac) {
+        var C = window.AudioContext || window.webkitAudioContext;
+        if (C) {
+          ac = new C();
+          // Safari sblocca l'audio solo se dentro un tocco parte un suono: uno muto e brevissimo
+          var b = ac.createBufferSource(); b.buffer = ac.createBuffer(1, 1, 22050); b.connect(ac.destination); b.start(0);
+        }
+      }
+      // dopo una ricarica, una chiamata o il telefono in tasca l'audio è «suspended» o, su iPhone, «interrupted»
+      if (ac && ac.state !== 'running') ac.resume();
     } catch (e) { ac = null; }
   }
   function tono(f, d, o) {
@@ -172,6 +186,7 @@
   }
 
   app.addEventListener('click', function (e) {
+    if (pref.sound) audio(); // ogni tocco riattiva l'audio, che il browser sospende da solo
     var el = e.target.closest('[data-a]');
     if (!el || el.disabled || !p) return;
     var a = el.getAttribute('data-a'), v = el.getAttribute('data-v');
@@ -226,7 +241,7 @@
         '<button class="ico" data-a="removeTeam" data-v="' + i + '" aria-label="Rimuovi squadra ' + (i + 1) + '"' + (n <= 2 ? ' disabled' : '') + '>' + svg(I.x, 22, 2.2) + '</button></div>';
     }).join('');
     var salti = p.saltiInfiniti() ? 'salti infiniti' : (c.skips === 0 ? 'nessun salto' : plurale(c.skips, 'salto', 'salti'));
-    var riassunto = c.time + ' s · ' + salti + ' · ' + plurale(c.rounds, 'giro', 'giri') + ' · tema ' + { auto: 'auto', light: 'chiaro', dark: 'scuro' }[pref.theme];
+    var riassunto = minuti(c.time) + ' min · ' + salti + ' · ' + plurale(c.rounds, 'giro', 'giri') + ' · tema ' + { auto: 'auto', light: 'chiaro', dark: 'scuro' }[pref.theme];
     return '<div class="screen pg" data-k="scr-setup">' + logo() +
       '<div style="flex: 0 1 auto; min-height: 0; display: flex; flex-direction: column; gap: 8px">' +
       '<div class="teams-head"><div class="label">Squadre</div>' +
@@ -255,7 +270,7 @@
     return '<button class="veil fadein" data-k="veil-set" data-a="closeSheet" aria-label="Chiudi le impostazioni"></button>' +
       '<div class="sheet sheetin" data-k="sheet-set" role="dialog" aria-modal="true" aria-label="Altre impostazioni"><div class="grab"></div>' +
       '<div class="f" style="font-size: 24px; margin-bottom: 2px">Altre impostazioni</div>' +
-      step('time', 'Tempo', 'per turno', c.time + ' s', 'Meno tempo', 'Più tempo') +
+      step('time', 'Tempo', 'per turno', '<span aria-label="' + tempoParlato(c.time) + '">' + minuti(c.time) + '</span><small class="unit">min</small>', 'Meno tempo', 'Più tempo') +
       step('skips', 'Salti', 'per turno, non tolgono punti', p.saltiInfiniti() ? '<span aria-label="infiniti">∞</span>' : String(c.skips), 'Meno salti', p.saltiInfiniti() ? 'Più salti' : (c.skips === 5 ? 'Salti infiniti' : 'Più salti')) +
       step('rounds', 'Giri', 'circa ' + p.durataStimata() + ' min con ' + n + ' squadre', String(c.rounds), 'Meno giri', 'Più giri') +
       '<div class="row"><div class="txt"><div class="t">Tema</div></div><div class="seg small3" role="radiogroup" aria-label="Tema">' + TEMI.map(function (o) {
@@ -289,7 +304,7 @@
       '<div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0"><div style="font-size: 18px; font-weight: 800">Ora gioca</div>' +
       '<div class="who f namepop">' + esc(p.nome(s.team)) + '</div></div>' +
       '<div class="info">' + info(I.phone, 'Una persona della squadra prende il telefono. Gli altri non sbirciano.') +
-      info(I.check, c.time + ' secondi per far indovinare più parole possibili.') + info(I.skip, salti) + '</div>' +
+      info(I.check, tempoParlato(c.time).replace(/^./, function (x) { return x.toUpperCase(); }) + ' per far indovinare più parole possibili.') + info(I.skip, salti) + '</div>' +
       '<div style="margin-top: auto; flex-shrink: 0"><button class="go f press" data-a="start">Sono pronto</button></div></div>';
   }
 

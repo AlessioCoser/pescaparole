@@ -8,7 +8,7 @@
   var LIVELLI = ['facile', 'media', 'difficile'];
   var PUNTI_MISTA = { facile: 1, media: 2, difficile: 3 };
   var LIMITI = {
-    time: { min: 30, max: 120, step: 10 },
+    time: { min: 30, max: 300, step: 30 },
     skips: { min: 0, max: 6, step: 1 }, // 6 = infiniti
     rounds: { min: 1, max: 21, step: 1 }
   };
@@ -31,6 +31,8 @@
     this.usate = { facile: [], media: [], difficile: [] };
     if (opz.usate) LIVELLI.forEach(function (l) { if (Array.isArray(opz.usate[l])) this.usate[l] = opz.usate[l].slice(); }, this);
     this.s = opz.stato && valido(opz.stato) ? clona(opz.stato) : this.iniziale();
+    // una partita salvata con una versione precedente può avere valori fuori dai limiti di oggi (es. 70 s)
+    Object.keys(LIMITI).forEach(function (k) { this.imposta(k, this.s.cfg[k]); }, this);
   }
 
   function valido(s) {
@@ -75,6 +77,7 @@
     if (!L) return;
     var v = Math.round(Number(valore));
     if (isNaN(v)) return;
+    v = L.min + Math.round((v - L.min) / L.step) * L.step; // sempre sulla griglia dei passi
     this.s.cfg[chiave] = Math.min(L.max, Math.max(L.min, v));
   };
   P.saltiInfiniti = function () { return this.s.cfg.skips === SALTI_INFINITI; };

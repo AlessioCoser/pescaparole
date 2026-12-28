@@ -112,3 +112,53 @@ test('il riepilogo segue le correzioni: icona e classe cambiano sulla riga giust
   expect(await segnato(page, '.wrow[data-k=w0]', 'riga0')).toBe(true); // la riga si aggiorna, non si ricrea
   await expect(page.locator('.rbox .rhead .f')).toHaveText('+0');
 });
+
+test('saltare dopo un indovinato non fa ripartire l\'animazione dell\'amo', async ({ page }) => {
+  await inTurno(page);
+  await tocca(page, '[data-a=guess]');
+  await attesaAnimazione(page, 800); // l'amo finisce di tirare su la carta
+  const prima = await page.evaluate(() => {
+    window.__amo = [...document.querySelectorAll('.hook.front, .hook.back, .line')].map((el) => el.getAnimations()[0]);
+    return window.__amo.every(Boolean);
+  });
+  expect(prima).toBe(true);
+  await tocca(page, '[data-a=skip]');
+  await tocca(page, '[data-a=skip]');
+  const stesse = await page.evaluate(() =>
+    [...document.querySelectorAll('.hook.front, .hook.back, .line')].every((el, i) => el.getAnimations()[0] === window.__amo[i]));
+  expect(stesse).toBe(true);
+  // un nuovo indovinato invece la fa ripartire
+  await tocca(page, '[data-a=guess]');
+  const nuova = await page.evaluate(() => document.querySelector('.hook.front').getAnimations()[0] !== window.__amo[2]);
+  expect(nuova).toBe(true);
+});
+
+test('dopo una ricarica il primo tocco riattiva i suoni, senza passare dall\'interruttore', async ({ page }) => {
+  await page.addInitScript(() => { // conta i suoni suonati
+    window.__suoni = 0;
+    const C = window.AudioContext;
+    window.AudioContext = class extends C {
+      createOscillator() { window.__suoni++; return super.createOscillator(); }
+    };
+  });
+  await inTurno(page);
+  await page.reload();
+  await page.waitForSelector('#app .screen');
+  expect(await page.evaluate(() => window.__suoni)).toBe(0);
+  await tocca(page, '[data-a=guess]');
+  expect(await page.evaluate(() => window.__suoni)).toBeGreaterThan(0);
+});
+
+test('il tempo va da 0:30 a 5:00 a passi di 30 secondi', async ({ page }) => {
+  await apri(page);
+  await tocca(page, '[data-a=openSheet]');
+  const valore = page.locator('.sheet .row').first().locator('.stepval');
+  await expect(valore).toHaveText('1:00min');
+  await tocca(page, '[data-a=stepUp][data-v=time]');
+  await expect(valore).toHaveText('1:30min');
+  for (let i = 0; i < 10; i++) if (await page.locator('[data-a=stepUp][data-v=time]').isEnabled()) await tocca(page, '[data-a=stepUp][data-v=time]');
+  await expect(valore).toHaveText('5:00min');
+  await expect(page.locator('[data-a=stepUp][data-v=time]')).toBeDisabled();
+  for (let i = 0; i < 10; i++) if (await page.locator('[data-a=stepDown][data-v=time]').isEnabled()) await tocca(page, '[data-a=stepDown][data-v=time]');
+  await expect(valore).toHaveText('0:30min');
+});

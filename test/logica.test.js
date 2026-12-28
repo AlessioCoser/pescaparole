@@ -47,7 +47,9 @@ test('impostazioni: limiti di tempo, salti e giri', () => {
   for (let i = 0; i < 20; i++) p.passo('time', -1);
   assert.equal(p.s.cfg.time, 30);
   for (let i = 0; i < 20; i++) p.passo('time', 1);
-  assert.equal(p.s.cfg.time, 120);
+  assert.equal(p.s.cfg.time, 300);
+  p.imposta('time', 100); assert.equal(p.s.cfg.time, 90, 'il tempo va a passi di 30 secondi');
+  p.imposta('time', 80); assert.equal(p.s.cfg.time, 90);
   p.imposta('skips', 9); assert.equal(p.s.cfg.skips, 6, 'il massimo è infiniti');
   p.imposta('skips', -1); assert.equal(p.s.cfg.skips, 0);
   p.imposta('rounds', 50); assert.equal(p.s.cfg.rounds, 21);
@@ -304,4 +306,12 @@ test('salti infiniti: si salta quanto si vuole, senza perdere punti', () => {
   p.passo('skips', -1);
   assert.equal(p.saltiInfiniti(), false);
   assert.equal(p.s.cfg.skips, 5);
+});
+
+test('una partita salvata con un tempo di prima (passi da 10 s) torna sulla griglia da 30 s', () => {
+  const { p } = nuova();
+  const stato = p.stato();
+  stato.cfg.time = 70;
+  const q = new Partita(PAROLE, { stato });
+  assert.equal(q.s.cfg.time, 60);
 });

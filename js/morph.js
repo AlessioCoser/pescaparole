@@ -40,7 +40,8 @@
     var nuovi = Array.prototype.slice.call(a.childNodes);
     var perChiave = {}, usati = [], j = 0;
     vecchi.forEach(function (n) { var k = chiave(n); if (k) perChiave[k] = n; });
-    nuovi.forEach(function (nn, i) {
+    // 1. per ogni nodo nuovo, quale vecchio riusare
+    var abbinati = nuovi.map(function (nn) {
       var k = chiave(nn), trovato = null;
       if (k) {
         trovato = perChiave[k] || null;
@@ -50,16 +51,22 @@
         while (j < vecchi.length && (chiave(vecchi[j]) || usati.indexOf(vecchi[j]) >= 0)) j++;
         if (j < vecchi.length && stessoTipo(vecchi[j], nn)) trovato = vecchi[j++];
       }
-      var qui = da.childNodes[i] || null;
+      if (trovato) usati.push(trovato);
+      return trovato;
+    });
+    // 2. prima si tolgono i vecchi che spariscono: così quelli che restano non vanno spostati.
+    //    Un nodo spostato fa ripartire le sue animazioni CSS.
+    vecchi.forEach(function (n) { if (usati.indexOf(n) < 0) da.removeChild(n); });
+    // 3. poi si mette ogni nodo al suo posto, spostando solo se serve
+    nuovi.forEach(function (nn, i) {
+      var trovato = abbinati[i], qui = da.childNodes[i] || null;
       if (trovato) {
-        usati.push(trovato);
         if (trovato !== qui) da.insertBefore(trovato, qui);
         nodo(trovato, nn);
       } else {
         da.insertBefore(nn.cloneNode(true), qui);
       }
     });
-    while (da.childNodes.length > nuovi.length) da.removeChild(da.lastChild);
   }
 
   function morph(contenitore, html) {
