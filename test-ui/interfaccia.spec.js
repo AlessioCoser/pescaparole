@@ -55,7 +55,7 @@ test('negli ultimi 5 secondi il numero alterna due classi, così l\'animazione r
   expect(classi[1]).not.toBe(classi[2]);
 });
 
-test('pausa: la carta si gira e alla ripresa torna la stessa parola', async ({ page }) => {
+test('pausa: la carta si gira, il tempo si ferma e alla ripresa arriva una parola nuova', async ({ page }) => {
   await inTurno(page);
   const parola = await page.locator('.wcard:not(.prev) .word').textContent();
   await tocca(page, '[data-a=pause]');
@@ -64,8 +64,16 @@ test('pausa: la carta si gira e alla ripresa torna la stessa parola', async ({ p
   await avanti(page, 10000);
   await expect(page.locator('[data-k=num]')).toHaveText(fermo);
   await tocca(page, '.pzbtn [data-a=pause]');
-  await expect(page.locator('.wcard:not(.prev) .word')).toHaveText(parola);
+  await expect(page.locator('.wcard:not(.prev) .word')).not.toHaveText(parola);
   await expect(page.locator('[data-a=pause]')).toBeDisabled(); // una sola pausa per turno
+  // la carta scartata compare nel riepilogo, come non indovinata
+  await avanti(page, 61000);
+  await attesaAnimazione(page, 1300);
+  await tocca(page, '[data-a=toRecap]');
+  const riga = page.locator('.wrow[data-k=w0]');
+  await expect(riga.locator('.w')).toHaveText(parola);
+  await expect(riga).toHaveClass(/ko/);
+  await expect(riga.locator('[aria-label="Scartata in pausa"]')).toHaveCount(1);
 });
 
 test('rinominare una squadra: il campo non perde il focus né le lettere mentre la pagina si aggiorna', async ({ page }) => {
@@ -161,4 +169,20 @@ test('il tempo va da 0:30 a 5:00 a passi di 30 secondi', async ({ page }) => {
   await expect(page.locator('[data-a=stepUp][data-v=time]')).toBeDisabled();
   for (let i = 0; i < 10; i++) if (await page.locator('[data-a=stepDown][data-v=time]').isEnabled()) await tocca(page, '[data-a=stepDown][data-v=time]');
   await expect(valore).toHaveText('0:30min');
+});
+
+test('con i salti infiniti anche le pause sono infinite', async ({ page }) => {
+  await apri(page);
+  await tocca(page, '[data-a=openSheet]');
+  for (let i = 0; i < 6; i++) if (await page.locator('[data-a=stepUp][data-v=skips]').isEnabled()) await tocca(page, '[data-a=stepUp][data-v=skips]');
+  await tocca(page, '.sheet [data-a=closeSheet]');
+  await tocca(page, '[data-a=startGame]');
+  await attesaAnimazione(page, 600);
+  await tocca(page, '[data-a=start]');
+  for (let i = 0; i < 3; i++) {
+    await tocca(page, '[data-a=pause]');
+    await expect(page.locator('[data-k=pcard]')).toBeVisible();
+    await tocca(page, '.pzbtn [data-a=pause]');
+    await expect(page.locator('[data-k=pz]')).toBeEnabled();
+  }
 });

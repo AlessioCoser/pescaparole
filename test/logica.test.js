@@ -161,7 +161,7 @@ test('pausa: una sola per turno, tempo fermo, niente tocchi in pausa', () => {
   assert.equal(p.indovinato(), false);
   assert.equal(p.salta(), false);
   assert.ok(p.riprendi());
-  assert.equal(p.s.cur.w, parola, 'alla ripresa la parola è la stessa');
+  assert.notEqual(p.s.cur.w, parola, 'alla ripresa arriva una parola nuova');
   assert.equal(p.rimasto(), 50000);
   assert.equal(p.pausa(), false, 'seconda pausa rifiutata');
   orologio.t += 50000; p.aggiorna(); p.alRiepilogo(); p.iniziaTurno();
@@ -314,4 +314,26 @@ test('una partita salvata con un tempo di prima (passi da 10 s) torna sulla grig
   stato.cfg.time = 70;
   const q = new Partita(PAROLE, { stato });
   assert.equal(q.s.cfg.time, 60);
+});
+
+test('pause: una per turno, infinite se i salti sono infiniti', () => {
+  const { p } = nuova();
+  p.iniziaPartita(); p.iniziaTurno();
+  assert.ok(p.pausa()); assert.ok(p.riprendi());
+  assert.equal(p.pausa(), false, 'la seconda pausa non si può');
+  for (let i = 0; i < 10; i++) p.passo('skips', 1);
+  p.iniziaTurno();
+  for (let i = 0; i < 5; i++) { assert.ok(p.pausa(), 'pausa ' + (i + 1)); assert.ok(p.riprendi()); }
+});
+
+test('la pausa scarta la carta in corso: alla ripresa ne arriva una nuova', () => {
+  const { p } = nuova();
+  p.iniziaPartita(); p.iniziaTurno();
+  const prima = p.s.cur.w;
+  p.pausa();
+  assert.deepEqual(p.s.words.at(-1), { w: prima, ok: false, why: 'pause', pts: 1 });
+  assert.equal(p.okConte(), 0, 'la carta scartata non conta');
+  p.riprendi();
+  assert.notEqual(p.s.cur.w, prima);
+  assert.equal(p.s.skips, p.s.cfg.skips, 'la pausa non consuma salti');
 });

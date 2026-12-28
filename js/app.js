@@ -50,7 +50,7 @@
     pause: '<path d="M9 5v14M15 5v14"></path>'
   };
   var PLAY = '<svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor" stroke="currentColor" stroke-width="2" stroke-linejoin="round" aria-hidden="true"><path d="M7 4.5v15l12-7.5z"></path></svg>';
-  var MOTIVO = { skip: ['Saltata', I.skip], time: ['Tempo scaduto', I.time], manual: ['Non valida', I.x] };
+  var MOTIVO = { skip: ['Saltata', I.skip], time: ['Tempo scaduto', I.time], pause: ['Scartata in pausa', I.pause], manual: ['Non valida', I.x] };
   function tc(i) { return 'var(--t' + i + ')'; }
   function tf(i) { return 'var(--t' + i + 'f)'; }
   function colori(i) { return '--c: ' + tc(i) + '; --cf: ' + tf(i); }
@@ -324,10 +324,11 @@
     var ok = p.okConte(), pts = p.okPunti();
     var testo = Math.floor(secs / 60) + ':' + (secs % 60 < 10 ? '0' : '') + (secs % 60);
     var numCls = paused ? ' pzblink' : (low && playing ? (secs % 2 ? ' tick-a' : ' tick-b') : '');
-    var pzLbl = paused ? 'Riprendi' : (s.pzUsed ? 'Pausa già usata in questo turno' : 'Metti in pausa');
+    var pzOk = p.pausaPossibile();
+    var pzLbl = paused ? 'Riprendi' : (pzOk ? 'Metti in pausa' : 'Pausa già usata in questo turno');
     var timer = playing
       ? '<div role="timer" aria-label="Tempo rimasto: ' + secs + ' secondi" class="num f' + (low ? ' low' : '') + numCls + '" data-k="num">' + testo + '</div>' +
-        '<button class="pz press" data-k="pz" data-a="pause" aria-label="' + pzLbl + '"' + (s.pzUsed && !paused ? ' disabled' : '') + '>' +
+        '<button class="pz press" data-k="pz" data-a="pause" aria-label="' + pzLbl + '"' + (!pzOk && !paused ? ' disabled' : '') + '>' +
         (paused ? PLAY : svg(I.pause, 20, 3.2)) + '</button>'
       : '<div role="timer" class="num stop f stampT" data-k="stop">STOP!</div>';
 

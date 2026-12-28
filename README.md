@@ -5,7 +5,7 @@ Gioco a squadre da tavola, in italiano. Una persona pesca una parola e la fa ind
 - Da 2 a 6 squadre, nomi casuali o scelti.
 - Difficoltà Facile, Media, Difficile o Mista (1, 2 o 3 punti a parola).
 - Tempo per turno, salti (anche infiniti) e giri regolabili; in caso di pareggio si gioca un giro extra.
-- Una pausa per turno, riepilogo correggibile, uscita con partita salvata.
+- Una pausa per turno (infinite se lo sono anche i salti), riepilogo correggibile, uscita con partita salvata.
 - Funziona offline e si installa come app (PWA). Lo schermo resta acceso durante la partita.
 
 ## Struttura

@@ -81,6 +81,8 @@
     this.s.cfg[chiave] = Math.min(L.max, Math.max(L.min, v));
   };
   P.saltiInfiniti = function () { return this.s.cfg.skips === SALTI_INFINITI; };
+  // una pausa per turno, perché non diventi un salto di nascosto; con i salti infiniti non serve limitarla
+  P.pausaPossibile = function () { return !this.s.pzUsed || this.saltiInfiniti(); };
   P.passo = function (chiave, verso) { this.imposta(chiave, this.s.cfg[chiave] + verso * LIMITI[chiave].step); };
   P.durataStimata = function () {
     var c = this.s.cfg;
@@ -196,14 +198,18 @@
 
   P.pausa = function () {
     var s = this.s;
-    if (s.screen !== 'turn' || s.paused || s.pzUsed || this.aggiorna()) return false;
+    if (s.screen !== 'turn' || s.paused || !this.pausaPossibile() || this.aggiorna()) return false;
     s.left = this.rimasto(); s.paused = true; s.pzUsed = true;
+    // la carta in corso si scarta: durante la pausa tutti la vedono, quindi non vale più.
+    // Resta in s.cur finché la carta non si è girata; alla ripresa ne arriva una nuova.
+    s.words.push({ w: s.cur.w, ok: false, why: 'pause', pts: s.cur.pts });
     return true;
   };
   P.riprendi = function () {
     var s = this.s;
     if (s.screen !== 'turn' || !s.paused) return false;
     s.end = this.now() + s.left; s.paused = false;
+    s.cur = this.pesca();
     return true;
   };
 
