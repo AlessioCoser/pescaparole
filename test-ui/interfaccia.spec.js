@@ -224,3 +224,15 @@ test('riepilogo: con tante parole la classifica passa a due colonne, senza vuoti
     expect(r.scorre).toBe(false);
   }
 });
+
+test('squadre: ogni squadra ha una forma diversa, sempre la stessa in tutte le schermate', async ({ page }) => {
+  await riepilogo(page, 6, 1, 660);
+  const forme = await page.$$eval('.rankfit .rrow', (righe) => righe.map((r) => [r.querySelector('.nm').textContent, r.querySelector('svg.dot g').innerHTML]));
+  expect(new Set(forme.map((f) => f[1])).size).toBe(6);
+  // la squadra che ha giocato (la prima) ha la stessa forma in testa al riepilogo e in classifica
+  const testa = await page.$eval('.rhead svg.dot g', (g) => g.innerHTML);
+  expect(testa).toBe(forme.find((f) => f[0] === 'Le Lumache Turbo')[1]);
+  // e la squadra che gioca dopo la ritrova accanto al nome in «Passa il telefono»
+  const dopo = await page.$eval('.next .nx', (e) => [e.textContent, e.querySelector('svg g').innerHTML]);
+  expect(dopo[1]).toBe(forme.find((f) => f[0] === dopo[0])[1]);
+});

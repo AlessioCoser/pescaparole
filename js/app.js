@@ -54,6 +54,21 @@
   function tc(i) { return 'var(--t' + i + ')'; }
   function tf(i) { return 'var(--t' + i + 'f)'; }
   function colori(i) { return '--c: ' + tc(i) + '; --cf: ' + tf(i); }
+  // Ogni squadra ha una forma oltre al colore, per chi non distingue i colori. Sempre la stessa per lo stesso colore.
+  var FORME = [
+    '<circle cx="8" cy="8" r="6.6"></circle>', // cerchio
+    '<path d="M8 1.6Q8.9 1.6 9.4 2.5L15 12.6Q15.4 14 14 14H2Q.6 14 1 12.6L6.6 2.5Q7.1 1.6 8 1.6Z"></path>', // triangolo
+    '<rect x="1.8" y="1.8" width="12.4" height="12.4" rx="3.2"></rect>', // quadrato
+    '<path d="M8 .1L10.29 5.54 16.18 6.04 11.71 9.91 13.05 15.66 8 12.6 2.95 15.66 4.29 9.91-.18 6.04 5.71 5.54Z"></path>', // stella
+    '<path d="M8 .9Q8.6 .9 9.1 1.4L14.6 6.9Q15.4 8 14.6 9.1L9.1 14.6Q8 15.4 6.9 14.6L1.4 9.1Q.6 8 1.4 6.9L6.9 1.4Q7.4 .9 8 .9Z"></path>', // rombo
+    '<path d="M8 14.3C3 11 1.2 8.2 1.2 5.6 1.2 3.4 2.9 1.8 4.9 1.8 6.3 1.8 7.4 2.6 8 3.7 8.6 2.6 9.7 1.8 11.1 1.8 13.1 1.8 14.8 3.4 14.8 5.6 14.8 8.2 13 11 8 14.3Z"></path>' // cuore
+  ];
+  // la forma della squadra i: sul fondo della pagina nel colore della squadra con il bordo;
+  // sul fondo colorato della squadra (suColore) piena, nel colore del testo
+  function forma(i, cls, suColore) {
+    var g = suColore ? '<g fill="var(--cf)">' : '<g fill="' + tc(i) + '" stroke="var(--border)" stroke-width="2" stroke-linejoin="round">';
+    return '<svg class="' + cls + '" viewBox="-1 -1 18 18" aria-hidden="true">' + g + FORME[i] + '</g></svg>';
+  }
   function giro(r) { var R = p.s.cfg.rounds; return r <= R ? 'Giro ' + r + ' di ' + R : 'Giro extra ' + (r - R); }
   function pill(d, pts) { return DIFF_NOME[d] + (p.s.cfg.diff === 'mista' ? ' · ' + plurale(pts, 'punto', 'punti') : ''); }
 
@@ -227,7 +242,7 @@
   function logo() { return '<div class="logo">' + svg(I.hook, 30, 2.4) + '<div class="f">Pescaparole</div></div>'; }
   function classifica(cls) {
     return '<div class="rank ' + cls + '">' + p.classifica().map(function (r) {
-      return '<div class="rrow' + (r.pos === 1 ? ' first' : '') + '"><div class="p">' + r.pos + '</div><span class="dot" style="--c: ' + tc(r.i) + '"></span>' +
+      return '<div class="rrow' + (r.pos === 1 ? ' first' : '') + '"><div class="p">' + r.pos + '</div>' + forma(r.i, 'dot') +
         '<div class="nm">' + esc(r.nome) + '</div><div class="f">' + r.punti + '</div></div>';
     }).join('') + '</div>';
   }
@@ -235,7 +250,7 @@
   function setup() {
     var s = p.s, n = s.teams.length, c = s.cfg;
     var righe = s.teams.map(function (nome, i) {
-      return '<div class="team' + (i === ui.added ? ' teamin' : '') + '" data-k="team' + i + '"><label><span class="dot" style="--c: ' + tc(i) + '"></span>' +
+      return '<div class="team' + (i === ui.added ? ' teamin' : '') + '" data-k="team' + i + '"><label>' + forma(i, 'dot') +
         '<input data-rename="' + i + '" value="' + esc(nome) + '" maxlength="22" autocomplete="off" enterkeyhint="done" aria-label="Nome squadra ' + (i + 1) + '"></label>' +
         '<button class="ico" data-a="reroll" data-v="' + i + '" aria-label="Nome casuale per la squadra ' + (i + 1) + '">' + svg(I.shuffle, 22, 2.2) + '</button>' +
         '<button class="ico" data-a="removeTeam" data-v="' + i + '" aria-label="Rimuovi squadra ' + (i + 1) + '"' + (n <= 2 ? ' disabled' : '') + '>' + svg(I.x, 22, 2.2) + '</button></div>';
@@ -301,7 +316,7 @@
     return '<div class="screen ready wipe" data-k="scr-ready' + s.team + '-' + s.round + '" style="' + colori(s.team) + '">' +
       '<div class="top"><span style="flex: 1">Si parte · ' + giro(s.round) + '</span>' + exitBtn() + '</div>' +
       '<div aria-hidden="true" style="flex: 0 1 56px"></div>' +
-      '<div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0"><div style="font-size: 18px; font-weight: 800">Ora gioca</div>' +
+      '<div style="display: flex; flex-direction: column; gap: 6px; flex-shrink: 0"><div class="ora">' + forma(s.team, 'fz', true) + 'Ora gioca</div>' +
       '<div class="who f namepop">' + esc(p.nome(s.team)) + '</div></div>' +
       '<div class="info">' + info(I.phone, 'Una persona della squadra prende il telefono. Gli altri non sbirciano.') +
       info(I.check, tempoParlato(c.time).replace(/^./, function (x) { return x.toUpperCase(); }) + ' per far indovinare più parole possibili.') + info(I.skip, salti) + '</div>' +
@@ -363,7 +378,7 @@
     }
     var cnt = ui.popN % 2 ? 'a' : 'b';
     return '<div class="screen turn pg" data-k="scr-play">' +
-      '<div class="head"><div class="chip" style="' + colori(s.team) + '"><span class="d"></span><span>' + esc(p.nome(s.team)) + '</span></div>' +
+      '<div class="head"><div class="chip" style="' + colori(s.team) + '">' + forma(s.team, 'd', true) + '<span>' + esc(p.nome(s.team)) + '</span></div>' +
       '<div class="round">' + giro(s.round) + '</div></div>' +
       '<div class="timebox"><div class="timerow"><div class="timeleft">' + timer + '</div>' +
       '<div class="count"><span class="pop f' + (ui.popN ? ' pop-' + cnt : '') + '" aria-hidden="true">+' + ui.lastPts + '</span>' +
@@ -397,7 +412,7 @@
     var kicker = last ? 'Ultimo turno giocato' : (spareggio ? 'Pareggio! Giro extra · passa il telefono a' : 'Passa il telefono a');
     return '<div class="screen recap pg" data-k="scr-recap">' +
       '<div class="top"><div class="f">Fine turno</div><div class="round">' + giro(s.round) + '</div>' + exitBtn() + '</div>' +
-      '<div class="card rbox"><div class="rhead"><span class="dot" style="--c: ' + tc(s.team) + '"></span><div class="nm">' + esc(p.nome(s.team)) + '</div>' +
+      '<div class="card rbox"><div class="rhead">' + forma(s.team, 'dot') + '<div class="nm">' + esc(p.nome(s.team)) + '</div>' +
       '<div class="f">+' + p.okPunti() + '</div></div>' +
       '<div class="list' + (s.words.length > 4 ? ' long' : '') + '">' + (righe || '<div class="wrow"><div class="w" style="color: var(--muted)">Nessuna parola in questo turno</div></div>') + '</div></div>' +
       (s.words.length ? '<div class="fix"><div class="small" style="font-size: 14px">' + (ui.editing ? 'Tocca un\u2019icona per cambiarla' : 'Una parola è sbagliata?') + '</div>' +
@@ -405,7 +420,7 @@
       // la classifica prende lo spazio che avanza: una colonna se ci sta, se no due (lo decide il CSS)
       '<div class="rankbox"><div class="label" style="margin-bottom: 2px">Classifica</div><div class="rankfit r' + n + '">' + classifica('fit') + '</div></div>' +
       '<div class="next" style="' + stile + '"><div style="display: flex; flex-direction: column; gap: 2px"><div class="k">' + kicker + '</div>' +
-      '<div class="f">' + esc(nome) + '</div></div>' +
+      '<div class="nx">' + (last ? '' : forma(nx.team, 'fz', true)) + '<div class="f">' + esc(nome) + '</div></div></div>' +
       '<button class="f press" data-a="' + (last ? 'toFinal' : 'start') + '">' + (last ? 'Vedi la classifica' : 'Sono pronto') + '</button></div></div>';
   }
 
