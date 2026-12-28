@@ -454,7 +454,7 @@
   function tema() {
     var scuro = pref.theme === 'dark' || (pref.theme === 'auto' && !!(window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches));
     var root = document.documentElement;
-    root.className = scuro ? 'dark' : 'light';
+    root.className = (scuro ? 'dark' : 'light') + (suComputer ? ' finestra' : '');
     var meta = document.querySelector('meta[name="theme-color"]');
     if (meta) meta.setAttribute('content', scuro ? '#1E1C45' : '#FFF1D6');
   }
@@ -484,6 +484,20 @@
     if (p.s.screen === 'turn' && !p.s.paused && p.aggiorna() === 'fine') salva();
     avviaTimer(); render(); schermoAcceso();
   }
+
+  // App installata su un computer (con mouse o trackpad: mai su telefoni e tablet). A ogni apertura la finestra
+  // prende la misura di un telefono (430×932), senza uscire dallo schermo; poi si può ridimensionare.
+  // Chrome ed Edge lo permettono, gli altri lo ignorano. La classe «finestra» toglie la cornice del telefono.
+  var TELEFONO = { w: 430, h: 932 };
+  var suComputer = !!window.matchMedia && matchMedia('(pointer: fine)').matches &&
+    ['standalone', 'window-controls-overlay', 'minimal-ui'].some(function (m) { return matchMedia('(display-mode: ' + m + ')').matches; });
+  function finestraTelefono() {
+    if (!suComputer || typeof window.resizeTo !== 'function') return;
+    var dx = Math.max(0, window.outerWidth - window.innerWidth), dy = Math.max(0, window.outerHeight - window.innerHeight);
+    var h = Math.min(TELEFONO.h + dy, screen.availHeight || Infinity), w = Math.min(TELEFONO.w + dx, screen.availWidth || Infinity);
+    try { window.resizeTo(w, h); } catch (e) { /* il browser non lo permette: resta com'è */ }
+  }
+  finestraTelefono();
 
   fetch('parole.json').then(function (r) {
     if (!r.ok) throw new Error(r.status);
