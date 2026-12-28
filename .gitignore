@@ -2,3 +2,5 @@ node_modules/
 __pycache__/
 .DS_Store
 strumenti/.cache/
+test-results/
+playwright-report/

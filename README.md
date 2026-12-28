@@ -39,6 +39,23 @@ npm test
 
 I test coprono la logica di gioco (`test/logica.test.js`).
 
+### Prove dell'interfaccia
+
+In un browser vero (Chromium, con [Playwright](https://playwright.dev)), in `test-ui/`:
+
+- `morph.spec.js`: migliaia di trasformazioni casuali di HTML con `js/morph.js`; il risultato deve essere identico a un disegno da zero, e gli elementi con la stessa `data-k` devono restare gli stessi nodi.
+- `partite.spec.js`: partite giocate a caso (tocchi, doppi tocchi, pause, ricariche, telefono in tasca, tema, finestra). A ogni aggiornamento si controlla il DOM; dopo ogni passo, che quello che si vede corrisponda alla partita salvata. Il caso è ripetibile: un seme dà sempre la stessa partita.
+- `interfaccia.spec.js`: i punti delicati, come il timer che resta lo stesso nodo e la carta che è nuova a ogni parola.
+
+L'orologio è finto e fermo: avanza solo quando lo dice la prova. Le animazioni CSS vanno 20 volte più veloci.
+
+```bash
+npm install
+npx playwright install chromium   # la prima volta
+npm run test:ui                   # circa un minuto
+npm run test:ui:lungo             # partite più lunghe, per una verifica a fondo
+```
+
 ## Le parole
 
 `parole.json` si costruisce dalle liste in `strumenti/parole/`, divise per argomento, ognuna con un grado di concretezza da 1 a 5. Lo script usa le frequenze d'uso di [wordfreq](https://pypi.org/project/wordfreq/): scarta le parole troppo rare, toglie il plurale quando c'è già il singolare (ogni parola compare una volta sola) e divide il resto in tre livelli uguali. Concreta e frequente è facile, astratta o rara è difficile. Le voci da togliere a mano stanno in `strumenti/escluse.txt`. Il livello di una parola si può fissare a mano in `strumenti/livelli.txt`: vince sul calcolo.
